@@ -1,8 +1,6 @@
 import pygame
 import sys
 
-
-
 game_width = 1500
 game_height = 1000
 
@@ -107,8 +105,8 @@ w_playagain_text = w_button_font.render("Play Again", True, colours["black"])
 w_quit_text = w_button_font.render("Quit", True, colours["black"])
 w_nextlevel_text = w_button_font.render("Next Level", True, colours["black"])
 w_note_font = pygame.font.SysFont('calibri', 25)
-w_lvl2_text1 = w_note_font.render("Level 3 hasn't been added yet.", True, colours["black"])
-w_lvl2_text2 = w_note_font.render("You can always beat the game again!", True, colours["black"])
+w_lvl3_text1 = w_note_font.render("Level 4 hasn't been added yet.", True, colours["black"])
+w_lvl3_text2 = w_note_font.render("You can always beat the game again!", True, colours["black"])
 
 # Pause Text
 p_main_text = p_main_font.render("Game Paused", True, colours["black"])
@@ -123,9 +121,9 @@ gravity = 1
 jump_strength = 12
 move_speed = 5
 game_completion = {
-    1: "COMPLETE",
-    2: "COMPLETE",
-    3: "INCOMPLETE",
+    1: "INCOMPLETE",
+    2: "LOCKED",
+    3: "LOCKED",
     4: "LOCKED",
     5: "LOCKED",
 }
@@ -293,18 +291,35 @@ level3_platforms = {
     "platform9": pygame.Rect(525, 540, 10, 45),
     "platform10": pygame.Rect(580, 490, 10, 95),
     "platform11": pygame.Rect(590, 490, 410, 10),
+    "platform12": pygame.Rect(1350, 925, 100, 25),
+    "platform13": pygame.Rect(925, 720, 75, 10),
+    "platform14": pygame.Rect(450, 720, 75, 10),
+    "platform15": pygame.Rect(450, 720, 10, 190),
+    "platform16": pygame.Rect(375, 900, 75, 10),
+    "platform17": pygame.Rect(115, 765, 20, 5),
+    "platform18": pygame.Rect(200, 725, 25, 7),
 }
 level3_bouncy_platforms = {
     "platform1": pygame.Rect(727.5, 240, 45, 10),
     "platform2": pygame.Rect(1000, 400, 50, 10),
     "platform3": pygame.Rect(850, 400, 50, 10),
     "platform4": pygame.Rect(700, 400, 50, 10),
+    "platform5": pygame.Rect(1225, 900, 75, 10),
+    "platform6": pygame.Rect(1125, 840, 75, 10),
+    "platform7": pygame.Rect(1025, 780, 75, 10),
+    "platform8": pygame.Rect(300, 875, 25, 7),
+    "platform9": pygame.Rect(250, 800, 25, 7),
 }
 level3_moving_platforms = { # Pygame rectangle location, (speed, min, max, direction, orientation)
     "platform1": [pygame.Rect(500, 190, 75, 10), [2, 180, 520, "left", "horizontal"]],
     "platform2": [pygame.Rect(600, 224, 50, 10), [1, 126, 224, "down", "vertical"]],
     "platform3": [pygame.Rect(1350, 250, 100, 20), [1, 250, 420, "down", "vertical"]],
     "platform4": [pygame.Rect(425, 400, 75, 10), [2, 150, 500, "left", "horizontal"]],
+    "platform19": [pygame.Rect(825, 720, 75, 10), [2, 720, 925, "down", "vertical"]],
+    "platform20": [pygame.Rect(750, 900, 75, 10), [2, 720, 925, "down", "vertical"]],
+    "platform21": [pygame.Rect(675, 770, 75, 10), [2, 720, 925, "down", "vertical"]],
+    "platform22": [pygame.Rect(600, 850, 75, 10), [2, 720, 925, "down", "vertical"]],
+    "platform23": [pygame.Rect(525, 925, 75, 10), [2, 720, 925, "up", "vertical"]],
 }
 level3_moving_lava_platforms = { # Pygame rectangle location, (speed, min, max, direction, orientation)
     "platform5": [pygame.Rect(50, 440, 20, 5), [1, 50, 150, "right", "horizontal"]],
@@ -321,6 +336,7 @@ level3_moving_lava_platforms = { # Pygame rectangle location, (speed, min, max, 
     "platform16": [pygame.Rect(1150, 610, 50, 10), [2, 445, 610, "up", "vertical"]],
     "platform17": [pygame.Rect(1200, 445, 50, 10), [2, 445, 610, "down", "vertical"]],
     "platform18": [pygame.Rect(1250, 610, 50, 10), [2, 445, 610, "up", "vertical"]],
+    "platform24": [pygame.Rect(440, 765, 10, 5), [1, 375, 450, "left", "horizontal"]],
 }
 level3_og_platforms = { # This is to keep reference of all platforms that change throughout the game so that they can be reset to their original spot.
     "platform1": [pygame.Rect(500, 190, 75, 10), [2, 180, 520, "left", "horizontal"]],
@@ -337,8 +353,19 @@ level3_og_platforms = { # This is to keep reference of all platforms that change
     "platform12": [pygame.Rect(860, 550, 5, 5), [2, 620, 1000, "right", "horizontal"]],
     "platform13": [pygame.Rect(770, 570, 5, 5), [2, 620, 1000, "right", "horizontal"]],
     "platform14": [pygame.Rect(970, 590, 5, 5), [2, 620, 1000, "right", "horizontal"]],
+    "platform15": [pygame.Rect(1100, 445, 50, 10), [2, 445, 610, "down", "vertical"]],
+    "platform16": [pygame.Rect(1150, 610, 50, 10), [2, 445, 610, "up", "vertical"]],
+    "platform17": [pygame.Rect(1200, 445, 50, 10), [2, 445, 610, "down", "vertical"]],
+    "platform18": [pygame.Rect(1250, 610, 50, 10), [2, 445, 610, "up", "vertical"]],
+    "platform19": [pygame.Rect(825, 720, 75, 10), [2, 720, 925, "down", "vertical"]],
+    "platform20": [pygame.Rect(750, 900, 75, 10), [2, 720, 925, "down", "vertical"]],
+    "platform21": [pygame.Rect(675, 770, 75, 10), [2, 720, 925, "down", "vertical"]],
+    "platform22": [pygame.Rect(600, 850, 75, 10), [2, 720, 925, "down", "vertical"]],
+    "platform23": [pygame.Rect(525, 925, 75, 10), [2, 720, 925, "up", "vertical"]],
+    "platform24": [pygame.Rect(450, 765, 10, 5), [1, 375, 450, "left", "horizontal"]],
 }
 level3_lava = {
+    "lavafloor": pygame.Rect(50, 950, 1400, 50),
     "lava1": pygame.Rect(200, 249, 300, 21),
     "lava2": pygame.Rect(915, 200, 10, 50),
     "lava3": pygame.Rect(970, 100, 10, 50),
@@ -353,8 +380,8 @@ level3_lava = {
     "lava12": pygame.Rect(800, 365, 10, 55),
     }
 level3_player = pygame.Rect(80, 200, 25, 25)
-level3_coin_hitbox = pygame.Rect(1415, 1220, 20, 20)
-level3_coin_graphic = (1425, 1230)
+level3_coin_hitbox = pygame.Rect(115, 740, 20, 20)
+level3_coin_graphic = (125, 750)
 
 # Game Screen Ends Here
 
@@ -577,20 +604,20 @@ while running:
         # Using death screen features just for convenience. May change later.
         pygame.draw.rect(screen, colours["death_screen_colour"], death_screen)
         screen.blit(w_main_text, (600, 275))
-        if game_completion[2] != "COMPLETE":
+        if game_completion[3] != "COMPLETE":
             pygame.draw.rect(screen, colours["royal_blue"], w_playagain_button)
             screen.blit(w_playagain_text, (325, 675))
             pygame.draw.rect(screen, colours["red"], w_quit_button)
             screen.blit(w_quit_text, (693.3, 675))
             pygame.draw.rect(screen, colours["green"], w_nextlevel_button)
             screen.blit(w_nextlevel_text, (991.7, 675))
-        elif game_completion[2] == "COMPLETE":
+        elif game_completion[3] == "COMPLETE":
             pygame.draw.rect(screen, colours["royal_blue"], d_playagain_button)
             screen.blit(d_playagain_text, (375, 670))
             pygame.draw.rect(screen, colours["red"], d_quit_button)
             screen.blit(d_quit_text, (950, 670))
-            screen.blit(w_lvl2_text1, (550, 400))
-            screen.blit(w_lvl2_text2, (535, 435))
+            screen.blit(w_lvl3_text1, (550, 400))
+            screen.blit(w_lvl3_text2, (535, 435))
 
         for event in pygame.event.get():
             if event.type == pygame.MOUSEBUTTONDOWN:
@@ -767,7 +794,7 @@ while running:
                 if event.key == pygame.K_ESCAPE:
                     pygame.quit()
                     sys.exit()
-                if event.key in (pygame.K_w, pygame.K_UP):
+                if event.key in (pygame.K_w, pygame.K_UP, pygame.K_SPACE):
                     if grounded:
                         velocity += jump_strength
                         grounded = False
