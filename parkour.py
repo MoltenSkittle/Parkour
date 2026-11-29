@@ -1,5 +1,6 @@
 import pygame
 import sys
+import time
 
 
 game_width = 1500
@@ -510,6 +511,8 @@ while running:
                             blocked_right = False
                             velocity = 0
                             levels_dict[i]["player"] = levels_dict[i]["og_player"].copy()
+                            start_time = time.time()
+                            elapsed_time = 0
 
             if event.type == pygame.QUIT:
                 running = False
@@ -536,10 +539,13 @@ while running:
                     if mouse_x in range(w_playagain_button[0], w_playagain_button[0] + w_playagain_button[2]) and mouse_y in range(w_playagain_button[1], w_playagain_button[1] + w_playagain_button[3]):
                         active_screen = change_screen("pause", "play", active_screen)
                         blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
+                        start_time = time.time()
+                        elapsed_time = 0
                     if mouse_x in range(w_quit_button[0], w_quit_button[0] + w_quit_button[2]) and mouse_y in range(w_quit_button[1], w_quit_button[1] + w_quit_button[3]):
                         active_screen = change_screen("pause", "main", active_screen)
                     if mouse_x in range(w_nextlevel_button[0], w_nextlevel_button[0] + w_nextlevel_button[2]) and mouse_y in range(w_nextlevel_button[1], w_nextlevel_button[1] + w_nextlevel_button[3]):
                         active_screen = change_screen("pause", "play", active_screen)
+                        start_time = time.time()
             if event.type == pygame.QUIT:
                 running = False
             if event.type == pygame.KEYDOWN:
@@ -548,6 +554,8 @@ while running:
                     sys.exit()
 # Win Screen
     if active_screen["win"]:
+        time_font = pygame.font.SysFont('calibri', 25)
+        time_text = time_font.render(f"Beaten in {elapsed_time:.2f} seconds", True, colours["black"])
         for i in range(1, 4):
             if active_level[i]:
                 game_completion[i] = "COMPLETE"
@@ -558,6 +566,7 @@ while running:
         # Using death screen features just for convenience. May change later.
         pygame.draw.rect(screen, colours["death_screen_colour"], death_screen)
         screen.blit(w_main_text, (600, 275))
+        screen.blit(time_text, (600, 375))
         if game_completion[3] != "COMPLETE":
             pygame.draw.rect(screen, colours["royal_blue"], w_playagain_button)
             screen.blit(w_playagain_text, (325, 675))
@@ -580,16 +589,21 @@ while running:
                     if mouse_x in range(300, 533) and mouse_y in range(650, 750) and game_completion[3] != "COMPLETE":
                         active_screen = change_screen("win", "play", active_screen)
                         blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
+                        start_time = time.time()
+                        elapsed_time = 0
                     if mouse_x in range(633, 867) and mouse_y in range(650, 750) and game_completion[3] != "COMPLETE":
                         active_screen = change_screen("win", "main", active_screen)
                     if mouse_x in range(967, 1200) and mouse_y in range(650, 750) and game_completion[3] != "COMPLETE":
                         active_level = change_level(active_level)
                         active_screen = change_screen("win", "play", active_screen)
                         blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
+                        start_time = time.time()
+                        elapsed_time = 0
                     if mouse_x in range(300, 700) and mouse_y in range(650, 750) and game_completion[3] == "COMPLETE":
                         active_screen = change_screen("win", "play", active_screen)
                         blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
-                        active_screen = change_screen("win", "play", active_screen)
+                        start_time = time.time()
+                        elapsed_time = 0
                     if mouse_x in range(800, 1200) and mouse_y in range(650, 750) and game_completion[3] == "COMPLETE":
                         active_screen = change_screen("win", "main", active_screen)
                     
@@ -616,6 +630,8 @@ while running:
                     if mouse_x in range(300, 700) and mouse_y in range(650, 750):
                         active_screen = change_screen("death", "play", active_screen)
                         blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
+                        start_time = time.time()
+                        elapsed_time = 0
                     if mouse_x in range(800, 1200) and mouse_y in range(650, 750):
                         active_screen = change_screen("death", "main", active_screen)
             if event.type == pygame.QUIT:
@@ -678,6 +694,8 @@ while running:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
                     if mouse_x in range(pause_button[0], pause_button[0] + pause_button[2]) and mouse_y in range(pause_button[1], pause_button[1] + pause_button[3]):
                         active_screen = change_screen("play", "pause", active_screen)
+                        end_time = time.time()
+                        elapsed_time += (end_time - start_time)
 
         # Get the state of all keys
         keys = pygame.key.get_pressed()
@@ -696,6 +714,8 @@ while running:
 
         if player.colliderect(coin_hitbox): # NOTE Maybe I can invent a coin hitbox later that's circular. Like check if the player is in the circle's area.
             active_screen = change_screen("play", "win", active_screen)
+            end_time = time.time()
+            elapsed_time += end_time - start_time
         for lava in lava_platforms:
             if player.colliderect(lava_platforms[lava]):
                 active_screen = change_screen("play", "death", active_screen)
