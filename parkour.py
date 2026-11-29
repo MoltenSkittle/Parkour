@@ -154,12 +154,6 @@ levels_box = {
     5: pygame.Rect(1000, 350, 175, 175),
 }
 
-# Tutorial Screen NOTE Still in development
-# Page 1: 
-tutorial_font = pygame.font.SysFont('calibri', 50)
-t_p1_uptext = tutorial_font.render("W to jump, A to move left, S to move right", True, colours["black"])
-t_p1_downtext = tutorial_font.render("Alternatively,\n ↑ to jump, ← to move left, → to move right", True, colours["black"])
-
 # Win Screen
 w_playagain_button = pygame.Rect(300, 650, 233, 100)
 w_quit_button = pygame.Rect(633, 650, 233, 100)
@@ -173,6 +167,8 @@ d_quit_button = pygame.Rect(800, 650, 400, 100)
 # Game Screen (Everything Below)
 # Pause Button
 pause_button = pygame.Rect(1440, 10, 50, 50)
+pause_button_shape1 = pygame.Rect(1455, 20, 5, 30)
+pause_button_shape2 = pygame.Rect(1470, 20, 5, 30)
 
 levels_dict = {
     1: {
@@ -403,7 +399,6 @@ active_screen = {
     "pause": False,
     "pause": False,
     "play": False,
-    "tutorial": False,
     "win": False,
 }
 
@@ -433,6 +428,20 @@ def identify_level(active_level):
         if active_level[level]:
             return level
 
+def reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms):
+    blocked_left = False
+    blocked_right = False
+    velocity = 0
+    for i in range(1, 4):
+        if active_level[i]:
+            levels_dict[i]["player"] = levels_dict[i]["og_player"].copy()
+    for platform in og_platforms:
+        if platform in moving_platforms:
+            moving_platforms[platform][0] = og_platforms[platform][0].copy()
+        if platform in moving_lava_platforms:
+            moving_lava_platforms[platform][0] = og_platforms[platform][0].copy()
+    return blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms
+
 # Game Loop
 running = True
 while running:
@@ -443,10 +452,6 @@ while running:
         screen.blit(title_text, (500, 100))
         pygame.draw.rect(screen, colours["green"], play_button)
         screen.blit(play_bt_text, (650, 425))
-        """
-        pygame.draw.rect(screen, colours["royal_blue"], tutorial_button)
-        screen.blit(tutorial_bt_text, (600, 575))
-        """
 
         # Handling exiting the game
         for event in pygame.event.get():
@@ -460,17 +465,6 @@ while running:
                         active_screen = change_screen("main", "tutorial", active_screen)
                     """
 
-            if event.type == pygame.QUIT:
-                running = False
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_ESCAPE:
-                    pygame.quit()
-                    sys.exit()
-
-# Tutorial Screen
-    if active_screen["tutorial"]:
-        pygame.draw.rect(screen, colours["skyblue"], starting_screen_bg)
-        for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
             if event.type == pygame.KEYDOWN:
@@ -506,33 +500,16 @@ while running:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
                     if mouse_x in range(m_back_button[0], m_back_button[0] + m_back_button[2]) and mouse_y in range(m_back_button[1], m_back_button[1] + m_back_button[3]):
                         active_screen = change_screen("levels", "main", active_screen)
-                    if mouse_x in range(levels_box[1][0], levels_box[1][0] + levels_box[1][2]) and mouse_y in range(levels_box[1][1], levels_box[1][1] + levels_box[1][3]) and game_completion[1] != "LOCKED":
-                        for level in active_level:
-                            active_level[level] = False
-                        active_level[1] = True
-                        active_screen = change_screen("levels", "play", active_screen)
-                        blocked_left = False
-                        blocked_right = False
-                        velocity = 0
-                        levels_dict[1]["player"] = levels_dict[1]["og_player"].copy()
-                    if mouse_x in range(levels_box[2][0], levels_box[2][0] + levels_box[2][2]) and mouse_y in range(levels_box[2][1], levels_box[2][1] + levels_box[2][3]) and game_completion[2] != "LOCKED":
-                        for level in active_level:
-                            active_level[level] = False
-                        active_level[2] = True
-                        active_screen = change_screen("levels", "play", active_screen)
-                        blocked_left = False
-                        blocked_right = False
-                        velocity = 0
-                        levels_dict[2]["player"] = levels_dict[2]["og_player"].copy()
-                    if mouse_x in range(levels_box[3][0], levels_box[3][0] + levels_box[3][2]) and mouse_y in range(levels_box[3][1], levels_box[3][1] + levels_box[3][3]) and game_completion[3] != "LOCKED":
-                        for level in active_level:
-                            active_level[level] = False
-                        active_level[3] = True
-                        active_screen = change_screen("levels", "play", active_screen)
-                        blocked_left = False
-                        blocked_right = False
-                        velocity = 0
-                        levels_dict[3]["player"] = levels_dict[3]["og_player"].copy()
+                    for i in range(1, 4):
+                        if mouse_x in range(levels_box[i][0], levels_box[i][0] + levels_box[i][2]) and mouse_y in range(levels_box[i][1], levels_box[i][1] + levels_box[i][3]) and game_completion[i] != "LOCKED":
+                            for level in active_level:
+                                active_level[level] = False
+                            active_level[i] = True
+                            active_screen = change_screen("levels", "play", active_screen)
+                            blocked_left = False
+                            blocked_right = False
+                            velocity = 0
+                            levels_dict[i]["player"] = levels_dict[i]["og_player"].copy()
 
             if event.type == pygame.QUIT:
                 running = False
@@ -558,17 +535,7 @@ while running:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
                     if mouse_x in range(w_playagain_button[0], w_playagain_button[0] + w_playagain_button[2]) and mouse_y in range(w_playagain_button[1], w_playagain_button[1] + w_playagain_button[3]):
                         active_screen = change_screen("pause", "play", active_screen)
-                        blocked_left = False
-                        blocked_right = False
-                        velocity = 0
-                        for i in range(1, 4):
-                            if active_level[i]:
-                                levels_dict[i]["player"] = levels_dict[i]["og_player"].copy()
-                        for platform in og_platforms:
-                            if platform in moving_platforms:
-                                moving_platforms[platform][0] = og_platforms[platform][0].copy()
-                            if platform in moving_lava_platforms:
-                                moving_lava_platforms[platform][0] = og_platforms[platform][0].copy()
+                        blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
                     if mouse_x in range(w_quit_button[0], w_quit_button[0] + w_quit_button[2]) and mouse_y in range(w_quit_button[1], w_quit_button[1] + w_quit_button[3]):
                         active_screen = change_screen("pause", "main", active_screen)
                     if mouse_x in range(w_nextlevel_button[0], w_nextlevel_button[0] + w_nextlevel_button[2]) and mouse_y in range(w_nextlevel_button[1], w_nextlevel_button[1] + w_nextlevel_button[3]):
@@ -612,47 +579,16 @@ while running:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
                     if mouse_x in range(300, 533) and mouse_y in range(650, 750) and game_completion[3] != "COMPLETE":
                         active_screen = change_screen("win", "play", active_screen)
-                        blocked_left = False
-                        blocked_right = False
-                        velocity = 0
-                        for i in range(1, 4):
-                            if active_level[i]:
-                                levels_dict[i]["player"] = levels_dict[i]["og_player"].copy()
-                        for platform in og_platforms:
-                            if platform in moving_platforms:
-                                moving_platforms[platform][0] = og_platforms[platform][0].copy()
-                            if platform in moving_lava_platforms:
-                                moving_lava_platforms[platform][0] = og_platforms[platform][0].copy()
+                        blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
                     if mouse_x in range(633, 867) and mouse_y in range(650, 750) and game_completion[3] != "COMPLETE":
                         active_screen = change_screen("win", "main", active_screen)
                     if mouse_x in range(967, 1200) and mouse_y in range(650, 750) and game_completion[3] != "COMPLETE":
                         active_level = change_level(active_level)
                         active_screen = change_screen("win", "play", active_screen)
-                        blocked_left = False
-                        blocked_right = False
-                        velocity = 0
-                        for i in range(1, 4):
-                            if active_level[i]:
-                                levels_dict[i]["player"] = levels_dict[i]["og_player"].copy()
-                        for platform in og_platforms:
-                            if platform in moving_platforms:
-                                moving_platforms[platform][0] = og_platforms[platform][0].copy()
-                            if platform in moving_lava_platforms:
-                                moving_lava_platforms[platform][0] = og_platforms[platform][0].copy()
+                        blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
                     if mouse_x in range(300, 700) and mouse_y in range(650, 750) and game_completion[3] == "COMPLETE":
                         active_screen = change_screen("win", "play", active_screen)
-                        blocked_left = False
-                        blocked_right = False
-                        velocity = 0
-                        for i in range(1, 4):
-                            if active_level[i]:
-                                levels_dict[i]["player"] = levels_dict[i]["og_player"].copy()
-                        for platform in og_platforms:
-                            if platform in moving_platforms:
-                                moving_platforms[platform][0] = og_platforms[platform][0].copy()
-                            if platform in moving_lava_platforms:
-                                moving_lava_platforms[platform][0] = og_platforms[platform][0].copy()
-                    if mouse_x in range(300, 700) and mouse_y in range(650, 750) and game_completion[3] == "COMPLETE":
+                        blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
                         active_screen = change_screen("win", "play", active_screen)
                     if mouse_x in range(800, 1200) and mouse_y in range(650, 750) and game_completion[3] == "COMPLETE":
                         active_screen = change_screen("win", "main", active_screen)
@@ -679,17 +615,7 @@ while running:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
                     if mouse_x in range(300, 700) and mouse_y in range(650, 750):
                         active_screen = change_screen("death", "play", active_screen)
-                        blocked_left = False
-                        blocked_right = False
-                        velocity = 0
-                        for i in range(1, 4):
-                            if active_level[i]:
-                                levels_dict[i]["player"] = levels_dict[i]["og_player"].copy()
-                        for platform in og_platforms:
-                            if platform in moving_platforms:
-                                moving_platforms[platform][0] = og_platforms[platform][0].copy()
-                            if platform in moving_lava_platforms:
-                                moving_lava_platforms[platform][0] = og_platforms[platform][0].copy()
+                        blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
                     if mouse_x in range(800, 1200) and mouse_y in range(650, 750):
                         active_screen = change_screen("death", "main", active_screen)
             if event.type == pygame.QUIT:
@@ -718,7 +644,6 @@ while running:
         player.y -= velocity
         grounded = False
 
-# "platform1": [pygame.Rect(400, 190, 50, 10), (2, 50, 300, "left", "horizontal")]
         for platform in platforms:
             player, velocity, landed = check_vertical_landing(player, platforms[platform], velocity)
             if landed:
@@ -808,5 +733,7 @@ while running:
         pygame.draw.circle(screen, colours["gold_yellow"], coin_graphic, 10)
         
         pygame.draw.rect(screen, colours["grey"], pause_button)
+        pygame.draw.rect(screen, colours["white"], pause_button_shape1)
+        pygame.draw.rect(screen, colours["white"], pause_button_shape2)
     clock.tick(60)
     pygame.display.flip()
