@@ -9,13 +9,14 @@ W/Up Arrow to jump. A/Left Arrow to move left. D/Right Arrow to move right. Your
 Want to pause the game? There's a little grey button at the top-right corner of the screen. You can restart, quit, or simply resume as you intend.
 
 # How To Run:
-(Windows only) At https://github.com/MoltenSkittle/Parkour/releases/tag/1.1, download the .exe file. Afterwards, run the .exe file, and the game will start up.
+(Windows only) At https://github.com/MoltenSkittle/Parkour/releases/tag/1.2, download the .exe file. Afterwards, run the .exe file, and the game will start up.
 
 # Notes From Developer:
-Although the levels screen displays five levels, only two are available! The rest will remain locked until added in the future.
+Although the levels screen displays five levels, only three are available! The rest will remain locked until added in the future.
 
 # Why I Made This
 I began working on this game to get a grasp on how basic platformer games work. I eventually want to work on a larger project focused on recreating a map of a 2D game I played in my childhood, with this project as part of the process.
 
 <img width="1469" height="969" alt="png5" src="https://github.com/user-attachments/assets/4d909821-be15-4a56-9448-9ce020ff5763" />
 <img width="1473" height="987" alt="png9" src="https://github.com/user-attachments/assets/78e3e290-486e-4129-967a-fdcd6fda840b" />
+<img width="1469" height="991" alt="png11" src="https://github.com/user-attachments/assets/3ee3dbe5-4d19-4d06-8e8f-c44ecd9963c4" />
