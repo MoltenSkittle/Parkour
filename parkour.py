@@ -2,9 +2,28 @@ import pygame
 import sys
 import time
 
+""" 
+Changes to make:
 
-game_width = 1500
-game_height = 1000
+(SPECIFIC)
+- Debug the issue where og platforms isn't properly fixing the moving platform stating points.
+- Add time
+- Add a small note saying how to move
+- Settings
+- 
+
+(GENERAL)
+- Continue developing individual levels
+    - Add/develop more types of platforms
+- Brainstorm more features to add to the main screen
+- Add art
+    - Maybe make it go daytime to nighttime (and travel to different biomes) 
+"""
+
+
+game_width = 1080
+game_height = 720
+scale = 0.72
 
 def check_vertical_landing(player, platform, velocity): # hitting roof / touching floor
     horizontal_overlap = (player.right > platform.left and player.left < platform.right)
@@ -92,21 +111,21 @@ colours = {
     "light_green": (198, 255, 195),
     "white": (255, 255, 255),
 }
-p_main_font = pygame.font.SysFont('calibri', 70) # FOR GENERAL USE
+p_main_font = pygame.font.SysFont('calibri', int(70 * scale)) # FOR GENERAL USE
 
 # Death Text
 d_main_text = p_main_font.render("You Died!", True, colours["black"])
-d_button_font = pygame.font.SysFont('calibri', 55)
+d_button_font = pygame.font.SysFont('calibri', int(55 * scale))
 d_playagain_text = d_button_font.render("Play Again", True, colours["black"])
 d_quit_text = d_button_font.render("Quit", True, colours["black"])
 
 # Win Text
 w_main_text = p_main_font.render("You Win!", True, colours["black"])
-w_button_font = pygame.font.SysFont('calibri', 45)
+w_button_font = pygame.font.SysFont('calibri', int(45 * scale))
 w_playagain_text = w_button_font.render("Play Again", True, colours["black"])
 w_quit_text = w_button_font.render("Quit", True, colours["black"])
 w_nextlevel_text = w_button_font.render("Next Level", True, colours["black"])
-w_note_font = pygame.font.SysFont('calibri', 25)
+w_note_font = pygame.font.SysFont('calibri', int(25 * scale))
 w_lvl3_text1 = w_note_font.render("Level 4 hasn't been added yet.", True, colours["black"])
 w_lvl3_text2 = w_note_font.render("You can always beat the game again!", True, colours["black"])
 
@@ -119,9 +138,9 @@ p_resume_text = w_button_font.render("Resume", True, colours["black"])
 
 
 velocity = 0
-gravity = 1
-jump_strength = 12
-move_speed = 5
+gravity = 1 * scale
+jump_strength = 12 * scale
+move_speed = 5 * scale
 game_completion = {
     1: "INCOMPLETE",
     2: "LOCKED",
@@ -131,257 +150,257 @@ game_completion = {
 }
 
 # Starting Screen
-starting_screen_bg = pygame.Rect(0, 0, 1500, 1000)
-title_font = pygame.font.SysFont('calibri', 100)
+starting_screen_bg = pygame.Rect(0, 0, 1500 * scale, 1000 * scale)
+title_font = pygame.font.SysFont('calibri', int(100 * scale))
 title_text = title_font.render("ParkourPro", True, colours["black"])
-play_button = pygame.Rect(400, 400, 700, 100)
-main_bt_font = pygame.font.SysFont('calibri', 55)
+play_button = pygame.Rect(400 * scale, 400 * scale, 700 * scale, 100 * scale)
+main_bt_font = pygame.font.SysFont('calibri', int(55 * scale))
 play_bt_text = main_bt_font.render("Play", True, colours["black"])
-tutorial_button = pygame.Rect(400, 550, 700, 100)
+tutorial_button = pygame.Rect(400 * scale, 550 * scale, 700 * scale, 100 * scale)
 tutorial_bt_text = main_bt_font.render("Tutorial", True, colours["black"])
 
 # Levels Screen
 levels_title_text = title_font.render("Levels", True, colours["black"])
-lvlbox_font = pygame.font.SysFont('calibri', 20)
-m_back_button = pygame.Rect(50, 50, 125, 50)
-back_button_font = pygame.font.SysFont('calibri', 20)
+lvlbox_font = pygame.font.SysFont('calibri', int(20 * scale))
+m_back_button = pygame.Rect(50 * scale, 50 * scale, 125 * scale, 50 * scale)
+back_button_font = pygame.font.SysFont('calibri', int(20 * scale))
 back_text = back_button_font.render("Back", True, colours["white"])
-levels_container = pygame.Rect(150, 300, 1200, 600)
+levels_container = pygame.Rect(150 * scale, 300 * scale, 1200 * scale, 600 * scale)
 levels_box = {
-    1: pygame.Rect(200, 350, 175, 175),
-    2: pygame.Rect(400, 600, 175, 175),
-    3: pygame.Rect(600, 350, 175, 175),
-    4: pygame.Rect(800, 600, 175, 175),
-    5: pygame.Rect(1000, 350, 175, 175),
+    1: pygame.Rect(200 * scale, 350 * scale, 175 * scale, 175 * scale),
+    2: pygame.Rect(400 * scale, 600 * scale, 175 * scale, 175 * scale),
+    3: pygame.Rect(600 * scale, 350 * scale, 175 * scale, 175 * scale),
+    4: pygame.Rect(800 * scale, 600 * scale, 175 * scale, 175 * scale),
+    5: pygame.Rect(1000 * scale, 350 * scale, 175 * scale, 175 * scale),
 }
 
 # Win Screen
-w_playagain_button = pygame.Rect(300, 650, 233, 100)
-w_quit_button = pygame.Rect(633, 650, 233, 100)
-w_nextlevel_button = pygame.Rect(967, 650, 233, 100)
+w_playagain_button = pygame.Rect(300 * scale, 650 * scale, 233 * scale, 100 * scale)
+w_quit_button = pygame.Rect(633 * scale, 650 * scale, 233 * scale, 100 * scale)
+w_nextlevel_button = pygame.Rect(967 * scale, 650 * scale, 233 * scale, 100 * scale)
 
 # Death Screen
-death_screen = pygame.Rect(200, 200, 1100, 600)
-d_playagain_button = pygame.Rect(300, 650, 400, 100)
-d_quit_button = pygame.Rect(800, 650, 400, 100)
+death_screen = pygame.Rect(200 * scale, 200 * scale, 1100 * scale, 600 * scale)
+d_playagain_button = pygame.Rect(300 * scale, 650 * scale, 400 * scale, 100 * scale)
+d_quit_button = pygame.Rect(800 * scale, 650 * scale, 400 * scale, 100 * scale)
 
 # Game Screen (Everything Below)
 # Pause Button
-pause_button = pygame.Rect(1440, 10, 50, 50)
-pause_button_shape1 = pygame.Rect(1455, 20, 5, 30)
-pause_button_shape2 = pygame.Rect(1470, 20, 5, 30)
+pause_button = pygame.Rect(1440 * scale, 10 * scale, 50 * scale, 50 * scale)
+pause_button_shape1 = pygame.Rect(1455 * scale, 20 * scale, 5 * scale, 30 * scale)
+pause_button_shape2 = pygame.Rect(1470 * scale, 20 * scale, 5 * scale, 30 * scale)
 
 levels_dict = {
     1: {
         "normal": {
-            "floor": pygame.Rect(0, 950, 1500, 50),
-            "wallleft": pygame.Rect(0, 0, 50, 1000),
-            "wallright": pygame.Rect(1450, 0, 50, 1000),
-            "ceiling": pygame.Rect(0, 0, 1500, 100),
-            "platform1": pygame.Rect(0, 850, 135, 150),
-            "platform2": pygame.Rect(200, 820, 50, 10),
-            "platform3": pygame.Rect(315, 790, 50, 10),
-            "platform4": pygame.Rect(430, 760, 50, 10),
-            "platform5": pygame.Rect(560, 730, 50, 10),
-            "platform6": pygame.Rect(590, 670, 50, 10),
-            "platform7": pygame.Rect(620, 610, 50, 10),
-            "platform8": pygame.Rect(720, 580, 50, 10),
-            "platform9": pygame.Rect(820, 550, 50, 10),
-            "platform10": pygame.Rect(940, 520, 50, 10),
-            "platform11": pygame.Rect(1040, 480, 50, 10),
-            "platform12": pygame.Rect(1180, 440, 50, 10),
-            "platform13": pygame.Rect(1300, 380, 50, 10),
-            "platform14": pygame.Rect(1400, 310, 50, 10),
+            "floor": pygame.Rect(0 * scale, 950 * scale, 1500 * scale, 50 * scale),
+            "wallleft": pygame.Rect(0 * scale, 0 * scale, 50 * scale, 1000 * scale),
+            "wallright": pygame.Rect(1450 * scale, 0 * scale, 50 * scale, 1000 * scale),
+            "ceiling": pygame.Rect(0 * scale, 0 * scale, 1500 * scale, 100 * scale),
+            "platform1": pygame.Rect(0 * scale, 850 * scale, 135 * scale, 150 * scale),
+            "platform2": pygame.Rect(200 * scale, 820 * scale, 50 * scale, 10 * scale),
+            "platform3": pygame.Rect(315 * scale, 790 * scale, 50 * scale, 10 * scale),
+            "platform4": pygame.Rect(430 * scale, 760 * scale, 50 * scale, 10 * scale),
+            "platform5": pygame.Rect(560 * scale, 730 * scale, 50 * scale, 10 * scale),
+            "platform6": pygame.Rect(590 * scale, 670 * scale, 50 * scale, 10 * scale),
+            "platform7": pygame.Rect(620 * scale, 610 * scale, 50 * scale, 10 * scale),
+            "platform8": pygame.Rect(720 * scale, 580 * scale, 50 * scale, 10 * scale),
+            "platform9": pygame.Rect(820 * scale, 550 * scale, 50 * scale, 10 * scale),
+            "platform10": pygame.Rect(940 * scale, 520 * scale, 50 * scale, 10 * scale),
+            "platform11": pygame.Rect(1040 * scale, 480 * scale, 50 * scale, 10 * scale),
+            "platform12": pygame.Rect(1180 * scale, 440 * scale, 50 * scale, 10 * scale),
+            "platform13": pygame.Rect(1300 * scale, 380 * scale, 50 * scale, 10 * scale),
+            "platform14": pygame.Rect(1400 * scale, 310 * scale, 50 * scale, 10 * scale),
         },
         "bouncy": {},
         "moving": {},
         "moving_lava": {},
         "lava": {
-            "lava1": pygame.Rect(0, 900, 1450, 50),
+            "lava1": pygame.Rect(0 * scale, 900 * scale, 1450 * scale, 50 * scale),
         },
         "og": {},
-        "player": pygame.Rect(1415, 265, 20, 20),
-        "og_player": pygame.Rect(80, 900, 25, 25),
-        "coin_hitbox": pygame.Rect(1415, 265, 20, 20),
-        "coin_graphic": (1425, 275),
+        "player": pygame.Rect(1415 * scale, 265 * scale, 20 * scale, 20 * scale),
+        "og_player": pygame.Rect(80 * scale, 900 * scale, 25 * scale, 25 * scale),
+        "coin_hitbox": pygame.Rect(1415 * scale, 265 * scale, 20 * scale, 20 * scale),
+        "coin_graphic": (1425 * scale, 275 * scale),
     },
     2: {
         "normal": {
-            "wallleft": pygame.Rect(0, 0, 50, 1000),
-            "wallright": pygame.Rect(1450, 0, 50, 1000),
-            "ceiling": pygame.Rect(0, 0, 1500, 100),
-            "floorleft": pygame.Rect(0, 950, 400, 50),
-            "platform1": pygame.Rect(400, 200, 33, 800),
-            "platform2": pygame.Rect(833, 100, 33, 750),
-            "platform3": pygame.Rect(200, 890, 50, 10),
-            "platform4": pygame.Rect(300, 830, 50, 10),
-            "platform5": pygame.Rect(200, 770, 50, 10),
-            "platform6": pygame.Rect(100, 710, 50, 10),
-            "platform7": pygame.Rect(50, 650, 50, 10),
-            "platform8": pygame.Rect(50, 590, 40, 10),
-            "platform9": pygame.Rect(50, 530, 30, 10),
-            "platform10": pygame.Rect(125, 470, 50, 10),
-            "platform11": pygame.Rect(250, 410, 50, 10),
-            "platform12": pygame.Rect(150, 350, 50, 10),
-            "platform13": pygame.Rect(250, 290, 50, 10),
-            "platform14": pygame.Rect(150, 230, 50, 10),
-            "platform15": pygame.Rect(50, 200, 50, 10),
-            "platform16": pygame.Rect(100, 140, 333, 10),
-            "platform17": pygame.Rect(433, 320, 330, 10),
-            "platform18": pygame.Rect(753, 200, 10, 120),
-            "platform19": pygame.Rect(507, 620, 330, 10),
-            "platform20": pygame.Rect(507, 460, 10, 160),
-            "platform21": pygame.Rect(520, 825, 100, 10),
-            "platform22": pygame.Rect(657, 925, 50, 10),
-            "platform23": pygame.Rect(813, 930, 53, 10),
-            "platform24": pygame.Rect(1400, 850, 50, 10),
-            "platform25": pygame.Rect(1410, 790, 40, 10),
-            "platform26": pygame.Rect(1420, 730, 30, 10),
-            "platform27": pygame.Rect(866, 710, 457, 10),
-            "platform28": pygame.Rect(933, 450, 517, 10),
-            "platform29": pygame.Rect(1128, 500, 10, 210),
-            "platform30": pygame.Rect(1250, 565, 50, 10),
-            "platform31": pygame.Rect(1128, 500, 50, 10),
-            "platform32": pygame.Rect(1087, 390, 50, 10),
-            "platform33": pygame.Rect(975, 340, 50, 10),
-            "platform34": pygame.Rect(1087, 295, 50, 10),
-            "platform35": pygame.Rect(975, 250, 50, 10),
-            "platform36": pygame.Rect(1087, 205, 50, 10),
-            "platform37": pygame.Rect(1400, 240, 50, 10),
+            "wallleft": pygame.Rect(0 * scale, 0 * scale, 50 * scale, 1000 * scale),
+            "wallright": pygame.Rect(1450 * scale, 0 * scale, 50 * scale, 1000 * scale),
+            "ceiling": pygame.Rect(0 * scale, 0 * scale, 1500 * scale, 100 * scale),
+            "floorleft": pygame.Rect(0 * scale, 950 * scale, 400 * scale, 50 * scale),
+            "platform1": pygame.Rect(400 * scale, 200 * scale, 33 * scale, 800 * scale),
+            "platform2": pygame.Rect(833 * scale, 100 * scale, 33 * scale, 750 * scale),
+            "platform3": pygame.Rect(200 * scale, 890 * scale, 50 * scale, 10 * scale),
+            "platform4": pygame.Rect(300 * scale, 830 * scale, 50 * scale, 10 * scale),
+            "platform5": pygame.Rect(200 * scale, 770 * scale, 50 * scale, 10 * scale),
+            "platform6": pygame.Rect(100 * scale, 710 * scale, 50 * scale, 10 * scale),
+            "platform7": pygame.Rect(50 * scale, 650 * scale, 50 * scale, 10 * scale),
+            "platform8": pygame.Rect(50 * scale, 590 * scale, 40 * scale, 10 * scale),
+            "platform9": pygame.Rect(50 * scale, 530 * scale, 30 * scale, 10 * scale),
+            "platform10": pygame.Rect(125 * scale, 470 * scale, 50 * scale, 10 * scale),
+            "platform11": pygame.Rect(250 * scale, 410 * scale, 50 * scale, 10 * scale),
+            "platform12": pygame.Rect(150 * scale, 350 * scale, 50 * scale, 10 * scale),
+            "platform13": pygame.Rect(250 * scale, 290 * scale, 50 * scale, 10 * scale),
+            "platform14": pygame.Rect(150 * scale, 230 * scale, 50 * scale, 10 * scale),
+            "platform15": pygame.Rect(50 * scale, 200 * scale, 50 * scale, 10 * scale),
+            "platform16": pygame.Rect(100 * scale, 140 * scale, 333 * scale, 10 * scale),
+            "platform17": pygame.Rect(433 * scale, 320 * scale, 330 * scale, 10 * scale),
+            "platform18": pygame.Rect(753 * scale, 200 * scale, 10 * scale, 120 * scale),
+            "platform19": pygame.Rect(507 * scale, 620 * scale, 330 * scale, 10 * scale),
+            "platform20": pygame.Rect(507 * scale, 460 * scale, 10 * scale, 160 * scale),
+            "platform21": pygame.Rect(520 * scale, 825 * scale, 100 * scale, 10 * scale),
+            "platform22": pygame.Rect(657 * scale, 925 * scale, 50 * scale, 10 * scale),
+            "platform23": pygame.Rect(813 * scale, 930 * scale, 53 * scale, 10 * scale),
+            "platform24": pygame.Rect(1400 * scale, 850 * scale, 50 * scale, 10 * scale),
+            "platform25": pygame.Rect(1410 * scale, 790 * scale, 40 * scale, 10 * scale),
+            "platform26": pygame.Rect(1420 * scale, 730 * scale, 30 * scale, 10 * scale),
+            "platform27": pygame.Rect(866 * scale, 710 * scale, 457 * scale, 10 * scale),
+            "platform28": pygame.Rect(933 * scale, 450 * scale, 517 * scale, 10 * scale),
+            "platform29": pygame.Rect(1128 * scale, 500 * scale, 10 * scale, 210 * scale),
+            "platform30": pygame.Rect(1250 * scale, 565 * scale, 50 * scale, 10 * scale),
+            "platform31": pygame.Rect(1128 * scale, 500 * scale, 50 * scale, 10 * scale),
+            "platform32": pygame.Rect(1087 * scale, 390 * scale, 50 * scale, 10 * scale),
+            "platform33": pygame.Rect(975 * scale, 340 * scale, 50 * scale, 10 * scale),
+            "platform34": pygame.Rect(1087 * scale, 295 * scale, 50 * scale, 10 * scale),
+            "platform35": pygame.Rect(975 * scale, 250 * scale, 50 * scale, 10 * scale),
+            "platform36": pygame.Rect(1087 * scale, 205 * scale, 50 * scale, 10 * scale),
+            "platform37": pygame.Rect(1400 * scale, 240 * scale, 50 * scale, 10 * scale),
         },
         "bouncy": {
-            "platform1": pygame.Rect(713, 300, 40, 20),
-            "platform2": pygame.Rect(713, 560, 40, 20),
-            "platform3": pygame.Rect(585, 445, 40, 20),
-            "platform4": pygame.Rect(433, 750, 74, 20),
-            "platform5": pygame.Rect(950, 920, 50, 10),
-            "platform6": pygame.Rect(1100, 900, 50, 10),
-            "platform7": pygame.Rect(1275, 900, 50, 10),
-            "platform8": pygame.Rect(1138, 650, 50, 10),
-            "platform9": pygame.Rect(866, 650, 50, 10),
-            "platform10": pygame.Rect(866, 575, 50, 10),
-            "platform11": pygame.Rect(866, 500, 50, 10),
-            "platform12": pygame.Rect(1260, 230, 50, 10),
+            "platform1": pygame.Rect(713 * scale, 300 * scale, 40 * scale, 20 * scale),
+            "platform2": pygame.Rect(713 * scale, 560 * scale, 40 * scale, 20 * scale),
+            "platform3": pygame.Rect(585 * scale, 445 * scale, 40 * scale, 20 * scale),
+            "platform4": pygame.Rect(433 * scale, 750 * scale, 74 * scale, 20 * scale),
+            "platform5": pygame.Rect(950 * scale, 920 * scale, 50 * scale, 10 * scale),
+            "platform6": pygame.Rect(1100 * scale, 900 * scale, 50 * scale, 10 * scale),
+            "platform7": pygame.Rect(1275 * scale, 900 * scale, 50 * scale, 10 * scale),
+            "platform8": pygame.Rect(1138 * scale, 650 * scale, 50 * scale, 10 * scale),
+            "platform9": pygame.Rect(866 * scale, 650 * scale, 50 * scale, 10 * scale),
+            "platform10": pygame.Rect(866 * scale, 575 * scale, 50 * scale, 10 * scale),
+            "platform11": pygame.Rect(866 * scale, 500 * scale, 50 * scale, 10 * scale),
+            "platform12": pygame.Rect(1260 * scale, 230 * scale, 50 * scale, 10 * scale),
         },
         "moving": {},
         "moving_lava": {},
         "lava": {
-            "lava1": pygame.Rect(433, 950, 1017, 50),
+            "lava1": pygame.Rect(433 * scale, 950 * scale, 1017 * scale, 50 * scale),
         },
         "og": {},
-        "player": pygame.Rect(80, 900, 25, 25),
-        "og_player": pygame.Rect(80, 900, 25, 25),
-        "coin_hitbox": pygame.Rect(1415, 220, 20, 20),
-        "coin_graphic": (1425, 230)
+        "player": pygame.Rect(80 * scale, 900 * scale, 25 * scale, 25 * scale),
+        "og_player": pygame.Rect(80 * scale, 900 * scale, 25 * scale, 25 * scale),
+        "coin_hitbox": pygame.Rect(1415 * scale, 220 * scale, 20 * scale, 20 * scale),
+        "coin_graphic": (1425 * scale, 230 * scale)
     },
     3: {
         "normal": {
-            "wallleft": pygame.Rect(0, 0, 50, 1000),
-            "wallright": pygame.Rect(1450, 0, 50, 1000),
-            "ceiling": pygame.Rect(0, 0, 1500, 100),
-            "platform1": pygame.Rect(0, 250, 1350, 20),
-            "platform2": pygame.Rect(0, 610, 1350, 20),
-            "platform3": pygame.Rect(650, 145, 10, 105),
-            "platform4": pygame.Rect(830, 145, 10, 105),
-            "platform5": pygame.Rect(1250, 400, 100, 20),
-            "platform6": pygame.Rect(500, 400, 120, 10),
-            "platform7": pygame.Rect(1110, 400, 100, 20),
-            "platform8": pygame.Rect(150, 440, 1300, 5),
-            "platform9": pygame.Rect(525, 540, 10, 45),
-            "platform10": pygame.Rect(580, 490, 10, 95),
-            "platform11": pygame.Rect(590, 490, 410, 10),
-            "platform12": pygame.Rect(1350, 925, 100, 25),
-            "platform13": pygame.Rect(925, 720, 75, 10),
-            "platform14": pygame.Rect(450, 720, 75, 10),
-            "platform15": pygame.Rect(450, 720, 10, 190),
-            "platform16": pygame.Rect(375, 900, 75, 10),
-            "platform17": pygame.Rect(115, 765, 20, 5),
-            "platform18": pygame.Rect(200, 725, 25, 7),
+            "wallleft": pygame.Rect(0 * scale, 0 * scale, 50 * scale, 1000 * scale),
+            "wallright": pygame.Rect(1450 * scale, 0 * scale, 50 * scale, 1000 * scale),
+            "ceiling": pygame.Rect(0 * scale, 0 * scale, 1500 * scale, 100 * scale),
+            "platform1": pygame.Rect(0 * scale, 250 * scale, 1350 * scale, 20 * scale),
+            "platform2": pygame.Rect(0 * scale, 610 * scale, 1350 * scale, 20 * scale),
+            "platform3": pygame.Rect(650 * scale, 145 * scale, 10 * scale, 105 * scale),
+            "platform4": pygame.Rect(830 * scale, 145 * scale, 10 * scale, 105 * scale),
+            "platform5": pygame.Rect(1250 * scale, 400 * scale, 100 * scale, 20 * scale),
+            "platform6": pygame.Rect(500 * scale, 400 * scale, 120 * scale, 10 * scale),
+            "platform7": pygame.Rect(1110 * scale, 400 * scale, 100 * scale, 20 * scale),
+            "platform8": pygame.Rect(150 * scale, 440 * scale, 1300 * scale, 5 * scale),
+            "platform9": pygame.Rect(525 * scale, 540 * scale, 10 * scale, 45 * scale),
+            "platform10": pygame.Rect(580 * scale, 490 * scale, 10 * scale, 95 * scale),
+            "platform11": pygame.Rect(590 * scale, 490 * scale, 410 * scale, 10 * scale),
+            "platform12": pygame.Rect(1350 * scale, 925 * scale, 100 * scale, 25 * scale),
+            "platform13": pygame.Rect(925 * scale, 720 * scale, 75 * scale, 10 * scale),
+            "platform14": pygame.Rect(450 * scale, 720 * scale, 75 * scale, 10 * scale),
+            "platform15": pygame.Rect(450 * scale, 720 * scale, 10 * scale, 190 * scale),
+            "platform16": pygame.Rect(375 * scale, 900 * scale, 75 * scale, 10 * scale),
+            "platform17": pygame.Rect(115 * scale, 765 * scale, 20 * scale, 5 * scale),
+            "platform18": pygame.Rect(200 * scale, 725 * scale, 25 * scale, 7 * scale),
         },
         "bouncy": {
-            "platform1": pygame.Rect(727.5, 240, 45, 10),
-            "platform2": pygame.Rect(1000, 400, 50, 10),
-            "platform3": pygame.Rect(850, 400, 50, 10),
-            "platform4": pygame.Rect(700, 400, 50, 10),
-            "platform5": pygame.Rect(1225, 900, 75, 10),
-            "platform6": pygame.Rect(1125, 840, 75, 10),
-            "platform7": pygame.Rect(1025, 780, 75, 10),
-            "platform8": pygame.Rect(300, 875, 25, 7),
-            "platform9": pygame.Rect(250, 800, 25, 7),
+            "platform1": pygame.Rect(727.5 * scale, 240 * scale, 45 * scale, 10 * scale),
+            "platform2": pygame.Rect(1000 * scale, 400 * scale, 50 * scale, 10 * scale),
+            "platform3": pygame.Rect(850 * scale, 400 * scale, 50 * scale, 10 * scale),
+            "platform4": pygame.Rect(700 * scale, 400 * scale, 50 * scale, 10 * scale),
+            "platform5": pygame.Rect(1225 * scale, 900 * scale, 75 * scale, 10 * scale),
+            "platform6": pygame.Rect(1125 * scale, 840 * scale, 75 * scale, 10 * scale),
+            "platform7": pygame.Rect(1025 * scale, 780 * scale, 75 * scale, 10 * scale),
+            "platform8": pygame.Rect(300 * scale, 875 * scale, 25 * scale, 7 * scale),
+            "platform9": pygame.Rect(250 * scale, 800 * scale, 25 * scale, 7 * scale),
         },
         "moving": { # Pygame rectangle location, (speed, min, max, direction, orientation)
-            "platform1": [pygame.Rect(500, 190, 75, 10), [2, 180, 520, "left", "horizontal"]],
-            "platform2": [pygame.Rect(600, 224, 50, 10), [1, 126, 224, "down", "vertical"]],
-            "platform3": [pygame.Rect(1350, 250, 100, 20), [1, 250, 420, "down", "vertical"]],
-            "platform4": [pygame.Rect(425, 400, 75, 10), [2, 150, 500, "left", "horizontal"]],
-            "platform19": [pygame.Rect(825, 720, 75, 10), [2, 720, 925, "down", "vertical"]],
-            "platform20": [pygame.Rect(750, 900, 75, 10), [2, 720, 925, "down", "vertical"]],
-            "platform21": [pygame.Rect(675, 770, 75, 10), [2, 720, 925, "down", "vertical"]],
-            "platform22": [pygame.Rect(600, 850, 75, 10), [2, 720, 925, "down", "vertical"]],
-            "platform23": [pygame.Rect(525, 925, 75, 10), [2, 720, 925, "up", "vertical"]],
+            "platform1": [pygame.Rect(500 * scale, 190 * scale, 75 * scale, 10 * scale), [2 * scale, 180 * scale, 520 * scale, "left", "horizontal"]],
+            "platform2": [pygame.Rect(600 * scale, 224 * scale, 50 * scale, 10 * scale), [1 * scale, 126 * scale, 224 * scale, "down", "vertical"]],
+            "platform3": [pygame.Rect(1350 * scale, 250 * scale, 100 * scale, 20 * scale), [1 * scale, 250 * scale, 420 * scale, "down", "vertical"]],
+            "platform4": [pygame.Rect(425 * scale, 400 * scale, 75 * scale, 10 * scale), [2 * scale, 150 * scale, 500 * scale, "left", "horizontal"]],
+            "platform19": [pygame.Rect(825 * scale, 720 * scale, 75 * scale, 10 * scale), [2 * scale, 720 * scale, 925 * scale, "down", "vertical"]],
+            "platform20": [pygame.Rect(750 * scale, 900 * scale, 75 * scale, 10 * scale), [2 * scale, 720 * scale, 925 * scale, "down", "vertical"]],
+            "platform21": [pygame.Rect(675 * scale, 770 * scale, 75 * scale, 10 * scale), [2 * scale, 720 * scale, 925 * scale, "down", "vertical"]],
+            "platform22": [pygame.Rect(600 * scale, 850 * scale, 75 * scale, 10 * scale), [2 * scale, 720 * scale, 925 * scale, "down", "vertical"]],
+            "platform23": [pygame.Rect(525 * scale, 925 * scale, 75 * scale, 10 * scale), [2 * scale, 720 * scale, 925 * scale, "up", "vertical"]],
         },
         "moving_lava": { # Pygame rectangle location, (speed, min, max, direction, orientation)
-            "platform5": [pygame.Rect(50, 440, 20, 5), [1, 50, 150, "right", "horizontal"]],
-            "platform6": [pygame.Rect(200, 535, 10, 40), [2, 445, 610, "down", "vertical"]],
-            "platform7": [pygame.Rect(270, 505, 10, 40), [2, 445, 610, "down", "vertical"]],
-            "platform8": [pygame.Rect(340, 475, 10, 40), [2, 445, 610, "down", "vertical"]],
-            "platform9": [pygame.Rect(410, 445, 10, 40), [2, 445, 610, "down", "vertical"]],
-            "platform10": [pygame.Rect(910, 510, 5, 5), [2, 620, 1000, "right", "horizontal"]],
-            "platform11": [pygame.Rect(670, 530, 5, 5), [2, 620, 1000, "right", "horizontal"]],
-            "platform12": [pygame.Rect(860, 550, 5, 5), [2, 620, 1000, "right", "horizontal"]],
-            "platform13": [pygame.Rect(770, 570, 5, 5), [2, 620, 1000, "right", "horizontal"]],
-            "platform14": [pygame.Rect(970, 590, 5, 5), [2, 620, 1000, "right", "horizontal"]],
-            "platform15": [pygame.Rect(1100, 445, 50, 10), [2, 445, 610, "down", "vertical"]],
-            "platform16": [pygame.Rect(1150, 610, 50, 10), [2, 445, 610, "up", "vertical"]],
-            "platform17": [pygame.Rect(1200, 445, 50, 10), [2, 445, 610, "down", "vertical"]],
-            "platform18": [pygame.Rect(1250, 610, 50, 10), [2, 445, 610, "up", "vertical"]],
-            "platform24": [pygame.Rect(440, 765, 10, 5), [1, 375, 450, "left", "horizontal"]],
+            "platform5": [pygame.Rect(50 * scale, 440 * scale, 20 * scale, 5 * scale), [1 * scale, 50 * scale, 150 * scale, "right", "horizontal"]],
+            "platform6": [pygame.Rect(200 * scale, 535 * scale, 10 * scale, 40 * scale), [2 * scale, 445 * scale, 610 * scale, "down", "vertical"]],
+            "platform7": [pygame.Rect(270 * scale, 505 * scale, 10 * scale, 40 * scale), [2 * scale, 445 * scale, 610 * scale, "down", "vertical"]],
+            "platform8": [pygame.Rect(340 * scale, 475 * scale, 10 * scale, 40 * scale), [2 * scale, 445 * scale, 610 * scale, "down", "vertical"]],
+            "platform9": [pygame.Rect(410 * scale, 445 * scale, 10 * scale, 40 * scale), [2 * scale, 445 * scale, 610 * scale, "down", "vertical"]],
+            "platform10": [pygame.Rect(910 * scale, 510 * scale, 5 * scale, 5 * scale), [2 * scale, 620 * scale, 1000 * scale, "right", "horizontal"]],
+            "platform11": [pygame.Rect(670 * scale, 530 * scale, 5 * scale, 5 * scale), [2 * scale, 620 * scale, 1000 * scale, "right", "horizontal"]],
+            "platform12": [pygame.Rect(860 * scale, 550 * scale, 5 * scale, 5 * scale), [2 * scale, 620 * scale, 1000 * scale, "right", "horizontal"]],
+            "platform13": [pygame.Rect(770 * scale, 570 * scale, 5 * scale, 5 * scale), [2 * scale, 620 * scale, 1000 * scale, "right", "horizontal"]],
+            "platform14": [pygame.Rect(970 * scale, 590 * scale, 5 * scale, 5 * scale), [2 * scale, 620 * scale, 1000 * scale, "right", "horizontal"]],
+            "platform15": [pygame.Rect(1100 * scale, 445 * scale, 50 * scale, 10 * scale), [2 * scale, 445 * scale, 610 * scale, "down", "vertical"]],
+            "platform16": [pygame.Rect(1150 * scale, 610 * scale, 50 * scale, 10 * scale), [2 * scale, 445 * scale, 610 * scale, "up", "vertical"]],
+            "platform17": [pygame.Rect(1200 * scale, 445 * scale, 50 * scale, 10 * scale), [2 * scale, 445 * scale, 610 * scale, "down", "vertical"]],
+            "platform18": [pygame.Rect(1250 * scale, 610 * scale, 50 * scale, 10 * scale), [2 * scale, 445 * scale, 610 * scale, "up", "vertical"]],
+            "platform24": [pygame.Rect(440 * scale, 765 * scale, 10 * scale, 5 * scale), [1 * scale, 375 * scale, 450 * scale, "left", "horizontal"]],
         },
         "lava": {
-            "lavafloor": pygame.Rect(50, 950, 1400, 50),
-            "lava1": pygame.Rect(200, 249, 300, 21),
-            "lava2": pygame.Rect(915, 200, 10, 50),
-            "lava3": pygame.Rect(970, 100, 10, 50),
-            "lava4": pygame.Rect(1025, 200, 10, 50),
-            "lava5": pygame.Rect(1080, 100, 10, 50),
-            "lava6": pygame.Rect(1135, 200, 10, 50),
-            "lava7": pygame.Rect(1190, 100, 10, 50),
-            "lava8": pygame.Rect(1245, 200, 10, 50),
-            "lava9": pygame.Rect(150, 420, 1300, 20),
-            "lava10": pygame.Rect(1225, 365, 10, 55),
-            "lava11": pygame.Rect(950, 365, 10, 55),
-            "lava12": pygame.Rect(800, 365, 10, 55),
+            "lavafloor": pygame.Rect(50 * scale, 950 * scale, 1400 * scale, 50 * scale),
+            "lava1": pygame.Rect(200 * scale, 249 * scale, 300 * scale, 21 * scale),
+            "lava2": pygame.Rect(915 * scale, 200 * scale, 10 * scale, 50 * scale),
+            "lava3": pygame.Rect(970 * scale, 100 * scale, 10 * scale, 50 * scale),
+            "lava4": pygame.Rect(1025 * scale, 200 * scale, 10 * scale, 50 * scale),
+            "lava5": pygame.Rect(1080 * scale, 100 * scale, 10 * scale, 50 * scale),
+            "lava6": pygame.Rect(1135 * scale, 200 * scale, 10 * scale, 50 * scale),
+            "lava7": pygame.Rect(1190 * scale, 100 * scale, 10 * scale, 50 * scale),
+            "lava8": pygame.Rect(1245 * scale, 200 * scale, 10 * scale, 50 * scale),
+            "lava9": pygame.Rect(150 * scale, 420 * scale, 1300 * scale, 20 * scale),
+            "lava10": pygame.Rect(1225 * scale, 365 * scale, 10 * scale, 55 * scale),
+            "lava11": pygame.Rect(950 * scale, 365 * scale, 10 * scale, 55 * scale),
+            "lava12": pygame.Rect(800 * scale, 365 * scale, 10 * scale, 55 * scale),
             },
         "og": { # This is to keep reference of all platforms that change throughout the game so that they can be reset to their original spot.
-            "platform1": [pygame.Rect(500, 190, 75, 10), [2, 180, 520, "left", "horizontal"]],
-            "platform2": [pygame.Rect(600, 224, 50, 10), [1, 126, 224, "down", "vertical"]],
-            "platform3": [pygame.Rect(1350, 250, 100, 20), [1, 250, 420, "down", "vertical"]],
-            "platform4": [pygame.Rect(425, 400, 75, 10), [2, 150, 500, "left", "horizontal"]],
-            "platform5": [pygame.Rect(50, 440, 20, 5), [1, 50, 150, "right", "horizontal"]],
-            "platform6": [pygame.Rect(200, 535, 10, 40), [2, 445, 610, "down", "vertical"]],
-            "platform7": [pygame.Rect(270, 505, 10, 40), [2, 445, 610, "down", "vertical"]],
-            "platform8": [pygame.Rect(340, 475, 10, 40), [2, 445, 610, "down", "vertical"]],
-            "platform9": [pygame.Rect(410, 445, 10, 40), [2, 445, 610, "down", "vertical"]],
-            "platform10": [pygame.Rect(910, 510, 5, 5), [2, 620, 1000, "right", "horizontal"]],
-            "platform11": [pygame.Rect(670, 530, 5, 5), [2, 620, 1000, "right", "horizontal"]],
-            "platform12": [pygame.Rect(860, 550, 5, 5), [2, 620, 1000, "right", "horizontal"]],
-            "platform13": [pygame.Rect(770, 570, 5, 5), [2, 620, 1000, "right", "horizontal"]],
-            "platform14": [pygame.Rect(970, 590, 5, 5), [2, 620, 1000, "right", "horizontal"]],
-            "platform15": [pygame.Rect(1100, 445, 50, 10), [2, 445, 610, "down", "vertical"]],
-            "platform16": [pygame.Rect(1150, 610, 50, 10), [2, 445, 610, "up", "vertical"]],
-            "platform17": [pygame.Rect(1200, 445, 50, 10), [2, 445, 610, "down", "vertical"]],
-            "platform18": [pygame.Rect(1250, 610, 50, 10), [2, 445, 610, "up", "vertical"]],
-            "platform19": [pygame.Rect(825, 720, 75, 10), [2, 720, 925, "down", "vertical"]],
-            "platform20": [pygame.Rect(750, 900, 75, 10), [2, 720, 925, "down", "vertical"]],
-            "platform21": [pygame.Rect(675, 770, 75, 10), [2, 720, 925, "down", "vertical"]],
-            "platform22": [pygame.Rect(600, 850, 75, 10), [2, 720, 925, "down", "vertical"]],
-            "platform23": [pygame.Rect(525, 925, 75, 10), [2, 720, 925, "up", "vertical"]],
-            "platform24": [pygame.Rect(450, 765, 10, 5), [1, 375, 450, "left", "horizontal"]],
+            "platform1": [pygame.Rect(500 * scale, 190 * scale, 75 * scale, 10 * scale), [2 * scale, 180 * scale, 520 * scale, "left", "horizontal"]],
+            "platform2": [pygame.Rect(600 * scale, 224 * scale, 50 * scale, 10 * scale), [1 * scale, 126 * scale, 224 * scale, "down", "vertical"]],
+            "platform3": [pygame.Rect(1350 * scale, 250 * scale, 100 * scale, 20 * scale), [1 * scale, 250 * scale, 420 * scale, "down", "vertical"]],
+            "platform4": [pygame.Rect(425 * scale, 400 * scale, 75 * scale, 10 * scale), [2 * scale, 150 * scale, 500 * scale, "left", "horizontal"]],
+            "platform5": [pygame.Rect(50 * scale, 440 * scale, 20 * scale, 5 * scale), [1 * scale, 50 * scale, 150 * scale, "right", "horizontal"]],
+            "platform6": [pygame.Rect(200 * scale, 535 * scale, 10 * scale, 40 * scale), [2 * scale, 445 * scale, 610 * scale, "down", "vertical"]],
+            "platform7": [pygame.Rect(270 * scale, 505 * scale, 10 * scale, 40 * scale), [2 * scale, 445 * scale, 610 * scale, "down", "vertical"]],
+            "platform8": [pygame.Rect(340 * scale, 475 * scale, 10 * scale, 40 * scale), [2 * scale, 445 * scale, 610 * scale, "down", "vertical"]],
+            "platform9": [pygame.Rect(410 * scale, 445 * scale, 10 * scale, 40 * scale), [2 * scale, 445 * scale, 610 * scale, "down", "vertical"]],
+            "platform10": [pygame.Rect(910 * scale, 510 * scale, 5 * scale, 5 * scale), [2 * scale, 620 * scale, 1000 * scale, "right", "horizontal"]],
+            "platform11": [pygame.Rect(670 * scale, 530 * scale, 5 * scale, 5 * scale), [2 * scale, 620 * scale, 1000 * scale, "right", "horizontal"]],
+            "platform12": [pygame.Rect(860 * scale, 550 * scale, 5 * scale, 5 * scale), [2 * scale, 620 * scale, 1000 * scale, "right", "horizontal"]],
+            "platform13": [pygame.Rect(770 * scale, 570 * scale, 5 * scale, 5 * scale), [2 * scale, 620 * scale, 1000 * scale, "right", "horizontal"]],
+            "platform14": [pygame.Rect(970 * scale, 590 * scale, 5 * scale, 5 * scale), [2 * scale, 620 * scale, 1000 * scale, "right", "horizontal"]],
+            "platform15": [pygame.Rect(1100 * scale, 445 * scale, 50 * scale, 10 * scale), [2 * scale, 445 * scale, 610 * scale, "down", "vertical"]],
+            "platform16": [pygame.Rect(1150 * scale, 610 * scale, 50 * scale, 10 * scale), [2 * scale, 445 * scale, 610 * scale, "up", "vertical"]],
+            "platform17": [pygame.Rect(1200 * scale, 445 * scale, 50 * scale, 10 * scale), [2 * scale, 445 * scale, 610 * scale, "down", "vertical"]],
+            "platform18": [pygame.Rect(1250 * scale, 610 * scale, 50 * scale, 10 * scale), [2 * scale, 445 * scale, 610 * scale, "up", "vertical"]],
+            "platform19": [pygame.Rect(825 * scale, 720 * scale, 75 * scale, 10 * scale), [2 * scale, 720 * scale, 925 * scale, "down", "vertical"]],
+            "platform20": [pygame.Rect(750 * scale, 900 * scale, 75 * scale, 10 * scale), [2 * scale, 720 * scale, 925 * scale, "down", "vertical"]],
+            "platform21": [pygame.Rect(675 * scale, 770 * scale, 75 * scale, 10 * scale), [2 * scale, 720 * scale, 925 * scale, "down", "vertical"]],
+            "platform22": [pygame.Rect(600 * scale, 850 * scale, 75 * scale, 10 * scale), [2 * scale, 720 * scale, 925 * scale, "down", "vertical"]],
+            "platform23": [pygame.Rect(525 * scale, 925 * scale, 75 * scale, 10 * scale), [2 * scale, 720 * scale, 925 * scale, "up", "vertical"]],
+            "platform24": [pygame.Rect(450 * scale, 765 * scale, 10 * scale, 5 * scale), [1 * scale, 375 * scale, 450 * scale, "left", "horizontal"]],
         },
-        "player": pygame.Rect(80, 200, 25, 25),
-        "og_player": pygame.Rect(80, 200, 25, 25),
-        "coin_hitbox": pygame.Rect(115, 740, 20, 20),
-        "coin_graphic": (125, 750)
+        "player": pygame.Rect(80 * scale, 200 * scale, 25 * scale, 25 * scale),
+        "og_player": pygame.Rect(80 * scale, 200 * scale, 25 * scale, 25 * scale),
+        "coin_hitbox": pygame.Rect(115 * scale, 740 * scale, 20 * scale, 20 * scale),
+        "coin_graphic": (125 * scale, 750 * scale)
     },
 }
 
@@ -450,9 +469,9 @@ while running:
 # Main Screen
     if active_screen["main"]:
         pygame.draw.rect(screen, colours["skyblue"], starting_screen_bg)
-        screen.blit(title_text, (500, 100))
+        screen.blit(title_text, (500 * scale, 100 * scale))
         pygame.draw.rect(screen, colours["green"], play_button)
-        screen.blit(play_bt_text, (650, 425))
+        screen.blit(play_bt_text, (650 * scale, 425 * scale))
 
         # Handling exiting the game
         for event in pygame.event.get():
@@ -482,18 +501,18 @@ while running:
         levels_lvl5_text = lvlbox_font.render(f"5 - {game_completion[5]}", True, colours["black"])
         pygame.draw.rect(screen, colours["skyblue"], starting_screen_bg)
         pygame.draw.rect(screen, colours["blue"], m_back_button)
-        screen.blit(back_text, (92, 67))
-        screen.blit(levels_title_text, (625, 100))
+        screen.blit(back_text, (92 * scale, 67 * scale))
+        screen.blit(levels_title_text, (625 * scale, 100 * scale))
         pygame.draw.rect(screen, colours["royal_blue"], levels_container)
         for i in range(1, 6):
             pygame.draw.rect(screen, colours["periwinkle"], levels_box[i])
             if game_completion[i] == "COMPLETE":
                 pygame.draw.rect(screen, colours["light_green"], levels_box[i])
-        screen.blit(levels_lvl1_text, (225, 400))
-        screen.blit(levels_lvl2_text, (425, 650))
-        screen.blit(levels_lvl3_text, (625, 400))
-        screen.blit(levels_lvl4_text, (825, 650))
-        screen.blit(levels_lvl5_text, (1025, 400))
+        screen.blit(levels_lvl1_text, (225 * scale, 400 * scale))
+        screen.blit(levels_lvl2_text, (425 * scale, 650 * scale))
+        screen.blit(levels_lvl3_text, (625 * scale, 400 * scale))
+        screen.blit(levels_lvl4_text, (825 * scale, 650 * scale))
+        screen.blit(levels_lvl5_text, (1025 * scale, 400 * scale))
         
         for event in pygame.event.get():
             if event.type == pygame.MOUSEBUTTONDOWN:
@@ -524,13 +543,13 @@ while running:
 # Pause Screen
     if active_screen["pause"]:
         pygame.draw.rect(screen, colours["death_screen_colour"], death_screen)
-        screen.blit(p_main_text, (600, 275))
+        screen.blit(p_main_text, (600 * scale, 275 * scale))
         pygame.draw.rect(screen, colours["royal_blue"], w_playagain_button)
-        screen.blit(p_restart_text, (325, 675))
+        screen.blit(p_restart_text, (325 * scale, 675 * scale))
         pygame.draw.rect(screen, colours["red"], w_quit_button)
-        screen.blit(p_quit_text, (693.3, 675))
+        screen.blit(p_quit_text, (693.3 * scale, 675 * scale))
         pygame.draw.rect(screen, colours["green"], w_nextlevel_button)
-        screen.blit(p_resume_text, (991.7, 675))
+        screen.blit(p_resume_text, (991.7 * scale, 675 * scale))
 
         for event in pygame.event.get():
             if event.type == pygame.MOUSEBUTTONDOWN:
@@ -554,57 +573,57 @@ while running:
                     sys.exit()
 # Win Screen
     if active_screen["win"]:
-        time_font = pygame.font.SysFont('calibri', 25)
+        time_font = pygame.font.SysFont('calibri', int(25 * scale))
         time_text = time_font.render(f"Beaten in {elapsed_time:.2f} seconds", True, colours["black"])
         for i in range(1, 4):
             if active_level[i]:
                 game_completion[i] = "COMPLETE"
                 game_completion[i + 1] = "INCOMPLETE"
-                pygame.draw.circle(screen, colours["screen_colour"], levels_dict[i]["coin_graphic"], 10)
+                pygame.draw.circle(screen, colours["screen_colour"], levels_dict[i]["coin_graphic"], 10 * scale)
         game_completion[4] = "LOCKED"
         pygame.draw.rect(screen, colours["player_colour"], player)
         # Using death screen features just for convenience. May change later.
         pygame.draw.rect(screen, colours["death_screen_colour"], death_screen)
-        screen.blit(w_main_text, (600, 275))
-        screen.blit(time_text, (600, 375))
+        screen.blit(w_main_text, (600 * scale, 275 * scale))
+        screen.blit(time_text, (600 * scale, 375 * scale))
         if game_completion[3] != "COMPLETE":
             pygame.draw.rect(screen, colours["royal_blue"], w_playagain_button)
-            screen.blit(w_playagain_text, (325, 675))
+            screen.blit(w_playagain_text, (325 * scale, 675 * scale))
             pygame.draw.rect(screen, colours["red"], w_quit_button)
-            screen.blit(w_quit_text, (693.3, 675))
+            screen.blit(w_quit_text, (693.3 * scale, 675 * scale))
             pygame.draw.rect(screen, colours["green"], w_nextlevel_button)
-            screen.blit(w_nextlevel_text, (991.7, 675))
+            screen.blit(w_nextlevel_text, (991.7 * scale, 675 * scale))
         elif game_completion[3] == "COMPLETE":
             pygame.draw.rect(screen, colours["royal_blue"], d_playagain_button)
-            screen.blit(d_playagain_text, (375, 670))
+            screen.blit(d_playagain_text, (375 * scale, 670 * scale))
             pygame.draw.rect(screen, colours["red"], d_quit_button)
-            screen.blit(d_quit_text, (950, 670))
-            screen.blit(w_lvl3_text1, (550, 400))
-            screen.blit(w_lvl3_text2, (535, 435))
+            screen.blit(d_quit_text, (950 * scale, 670 * scale))
+            screen.blit(w_lvl3_text1, (550 * scale, 400 * scale))
+            screen.blit(w_lvl3_text2, (535 * scale, 435 * scale))
 
         for event in pygame.event.get():
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1: # Left click
                     mouse_x, mouse_y = pygame.mouse.get_pos()
-                    if mouse_x in range(300, 533) and mouse_y in range(650, 750) and game_completion[3] != "COMPLETE":
+                    if mouse_x in range(int(300 * scale), int(533 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[3] != "COMPLETE":
                         active_screen = change_screen("win", "play", active_screen)
                         blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
                         start_time = time.time()
                         elapsed_time = 0
-                    if mouse_x in range(633, 867) and mouse_y in range(650, 750) and game_completion[3] != "COMPLETE":
+                    if mouse_x in range(int(633 * scale), int(867 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[3] != "COMPLETE":
                         active_screen = change_screen("win", "main", active_screen)
-                    if mouse_x in range(967, 1200) and mouse_y in range(650, 750) and game_completion[3] != "COMPLETE":
+                    if mouse_x in range(int(967 * scale), int(1200 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[3] != "COMPLETE":
                         active_level = change_level(active_level)
                         active_screen = change_screen("win", "play", active_screen)
                         blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
                         start_time = time.time()
                         elapsed_time = 0
-                    if mouse_x in range(300, 700) and mouse_y in range(650, 750) and game_completion[3] == "COMPLETE":
+                    if mouse_x in range(int(300 * scale), int(700 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[3] == "COMPLETE":
                         active_screen = change_screen("win", "play", active_screen)
                         blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
                         start_time = time.time()
                         elapsed_time = 0
-                    if mouse_x in range(800, 1200) and mouse_y in range(650, 750) and game_completion[3] == "COMPLETE":
+                    if mouse_x in range(int(800 * scale), int(1200 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[3] == "COMPLETE":
                         active_screen = change_screen("win", "main", active_screen)
                     
             if event.type == pygame.QUIT:
@@ -617,22 +636,22 @@ while running:
 # Death Screen
     if active_screen["death"]:
         pygame.draw.rect(screen, colours["death_screen_colour"], death_screen)
-        screen.blit(d_main_text, (600, 275))
+        screen.blit(d_main_text, (600 * scale, 275 * scale))
         pygame.draw.rect(screen, colours["royal_blue"], d_playagain_button)
-        screen.blit(d_playagain_text, (375, 670))
+        screen.blit(d_playagain_text, (375 * scale, 670 * scale))
         pygame.draw.rect(screen, colours["red"], d_quit_button)
-        screen.blit(d_quit_text, (950, 670))
+        screen.blit(d_quit_text, (950 * scale, 670 * scale))
 
         for event in pygame.event.get():
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1:  # Left click
                     mouse_x, mouse_y = pygame.mouse.get_pos()
-                    if mouse_x in range(300, 700) and mouse_y in range(650, 750):
+                    if mouse_x in range(int(300 * scale), int(700 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)):
                         active_screen = change_screen("death", "play", active_screen)
                         blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
                         start_time = time.time()
                         elapsed_time = 0
-                    if mouse_x in range(800, 1200) and mouse_y in range(650, 750):
+                    if mouse_x in range(int(800 * scale), int(1200 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)):
                         active_screen = change_screen("death", "main", active_screen)
             if event.type == pygame.QUIT:
                 running = False
@@ -671,7 +690,7 @@ while running:
 
         for platform in bouncy_platforms:
             if player.colliderect(bouncy_platforms[platform]):
-                velocity = 17
+                velocity = 17 * scale
                 grounded = False
 
         if not grounded:
@@ -750,7 +769,7 @@ while running:
                 moving_lava_platforms[platform][0], moving_lava_platforms[platform][1][3] = vt_moving_platforms(moving_lava_platforms[platform][0], moving_lava_platforms[platform][1][0], moving_lava_platforms[platform][1][1], moving_lava_platforms[platform][1][2], moving_lava_platforms[platform][1][3])
             
         pygame.draw.rect(screen, colours["player_colour"], player)
-        pygame.draw.circle(screen, colours["gold_yellow"], coin_graphic, 10)
+        pygame.draw.circle(screen, colours["gold_yellow"], coin_graphic, 10 * scale)
         
         pygame.draw.rect(screen, colours["grey"], pause_button)
         pygame.draw.rect(screen, colours["white"], pause_button_shape1)
