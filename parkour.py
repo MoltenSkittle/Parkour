@@ -2,23 +2,7 @@ import pygame
 import sys
 import time
 
-""" 
-Changes to make:
 
-(SPECIFIC)
-- Debug the issue where og platforms isn't properly fixing the moving platform stating points.
-- Add time
-- Add a small note saying how to move
-- Settings
-- 
-
-(GENERAL)
-- Continue developing individual levels
-    - Add/develop more types of platforms
-- Brainstorm more features to add to the main screen
-- Add art
-    - Maybe make it go daytime to nighttime (and travel to different biomes) 
-"""
 
 
 game_width = 1080
@@ -110,6 +94,8 @@ colours = {
     "periwinkle": (177, 219, 255),
     "light_green": (198, 255, 195),
     "white": (255, 255, 255),
+    "orange": (255, 130, 18),
+    "lime_green": (95, 255, 0),
 }
 p_main_font = pygame.font.SysFont('calibri', int(70 * scale)) # FOR GENERAL USE
 
@@ -141,11 +127,13 @@ velocity = 0
 gravity = 1 * scale
 jump_strength = 12 * scale
 move_speed = 5 * scale
+active_speed_boost = 0
+active_jump_boost = 0
 game_completion = {
-    1: "INCOMPLETE",
-    2: "LOCKED",
-    3: "LOCKED",
-    4: "LOCKED",
+    1: "COMPLETE",
+    2: "COMPLETE",
+    3: "COMPLETE",
+    4: "INCOMPLETE",
     5: "LOCKED",
 }
 
@@ -223,6 +211,7 @@ levels_dict = {
         "og_player": pygame.Rect(80 * scale, 900 * scale, 25 * scale, 25 * scale),
         "coin_hitbox": pygame.Rect(1415 * scale, 265 * scale, 20 * scale, 20 * scale),
         "coin_graphic": (1425 * scale, 275 * scale),
+        "powerups": {},
     },
     2: {
         "normal": {
@@ -291,7 +280,8 @@ levels_dict = {
         "player": pygame.Rect(80 * scale, 900 * scale, 25 * scale, 25 * scale),
         "og_player": pygame.Rect(80 * scale, 900 * scale, 25 * scale, 25 * scale),
         "coin_hitbox": pygame.Rect(1415 * scale, 220 * scale, 20 * scale, 20 * scale),
-        "coin_graphic": (1425 * scale, 230 * scale)
+        "coin_graphic": (1425 * scale, 230 * scale),
+        "powerups": {},
     },
     3: {
         "normal": {
@@ -400,8 +390,41 @@ levels_dict = {
         "player": pygame.Rect(80 * scale, 200 * scale, 25 * scale, 25 * scale),
         "og_player": pygame.Rect(80 * scale, 200 * scale, 25 * scale, 25 * scale),
         "coin_hitbox": pygame.Rect(115 * scale, 740 * scale, 20 * scale, 20 * scale),
-        "coin_graphic": (125 * scale, 750 * scale)
+        "coin_graphic": (125 * scale, 750 * scale),
+        "powerups": {},
     },
+    4: {
+        "normal": {
+            "wallleft": pygame.Rect(0 * scale, 0 * scale, 50 * scale, 1000 * scale),
+            "wallright": pygame.Rect(1450 * scale, 0 * scale, 50 * scale, 1000 * scale),
+            "platform1": pygame.Rect(50 * scale, 900 * scale, 250 * scale, 100 * scale),
+            "platform2": pygame.Rect(500 * scale, 900 * scale, 250 * scale, 100 * scale),
+            "platform3": pygame.Rect(950 * scale, 900 * scale, 250 * scale, 100 * scale),
+            "platform4": pygame.Rect(1300 * scale, 775 * scale, 50 * scale, 10 * scale),
+            "platform5": pygame.Rect(50 * scale, 650 * scale, 1250 * scale, 10 * scale),
+        },
+        "bouncy": {},
+        "moving": {},
+        "moving_lava": {},
+        "lava": {
+            "lava1": pygame.Rect(300 * scale, 950 * scale, 200 * scale, 50 * scale),
+            "lava2": pygame.Rect(750 * scale, 950 * scale, 200 * scale, 50 * scale),
+            "lava3": pygame.Rect(1200 * scale, 950 * scale, 250 * scale, 50 * scale),
+        },
+        "og": {},
+        "player": pygame.Rect(80 * scale, 875 * scale, 25 * scale, 25 * scale),
+        "og_player": pygame.Rect(80 * scale, 875 * scale, 25 * scale, 25 * scale),
+        "coin_hitbox": pygame.Rect(1415 * scale, 265 * scale, 20 * scale, 20 * scale),
+        "coin_graphic": (1425 * scale, 275 * scale),
+        "powerups": {
+            "powerup1": [pygame.Rect(150 * scale, 875 * scale, 20 * scale, 20 * scale), "speedboost"],
+            "powerup2": [pygame.Rect(1075 * scale, 875 * scale, 20 * scale, 20 * scale), "jumpboost"],
+        },
+        # add enemies after building the basis of the level
+        #enemies": {
+        #"enemy1": [pygame.Rect]
+        #}
+    }
 }
 
 
@@ -452,7 +475,7 @@ def reset_level(active_level, levels_dict, og_platforms, moving_platforms, movin
     blocked_left = False
     blocked_right = False
     velocity = 0
-    for i in range(1, 4):
+    for i in range(1, 5):
         if active_level[i]:
             levels_dict[i]["player"] = levels_dict[i]["og_player"].copy()
     for platform in og_platforms:
@@ -520,7 +543,7 @@ while running:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
                     if mouse_x in range(m_back_button[0], m_back_button[0] + m_back_button[2]) and mouse_y in range(m_back_button[1], m_back_button[1] + m_back_button[3]):
                         active_screen = change_screen("levels", "main", active_screen)
-                    for i in range(1, 4):
+                    for i in range(1, 5):
                         if mouse_x in range(levels_box[i][0], levels_box[i][0] + levels_box[i][2]) and mouse_y in range(levels_box[i][1], levels_box[i][1] + levels_box[i][3]) and game_completion[i] != "LOCKED":
                             for level in active_level:
                                 active_level[level] = False
@@ -532,6 +555,8 @@ while running:
                             levels_dict[i]["player"] = levels_dict[i]["og_player"].copy()
                             start_time = time.time()
                             elapsed_time = 0
+                            active_speed_boost = 0
+                            active_jump_boost = 0
 
             if event.type == pygame.QUIT:
                 running = False
@@ -560,6 +585,8 @@ while running:
                         blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
                         start_time = time.time()
                         elapsed_time = 0
+                        active_speed_boost = 0
+                        active_jump_boost = 0
                     if mouse_x in range(w_quit_button[0], w_quit_button[0] + w_quit_button[2]) and mouse_y in range(w_quit_button[1], w_quit_button[1] + w_quit_button[3]):
                         active_screen = change_screen("pause", "main", active_screen)
                     if mouse_x in range(w_nextlevel_button[0], w_nextlevel_button[0] + w_nextlevel_button[2]) and mouse_y in range(w_nextlevel_button[1], w_nextlevel_button[1] + w_nextlevel_button[3]):
@@ -575,25 +602,25 @@ while running:
     if active_screen["win"]:
         time_font = pygame.font.SysFont('calibri', int(25 * scale))
         time_text = time_font.render(f"Beaten in {elapsed_time:.2f} seconds", True, colours["black"])
-        for i in range(1, 4):
+        for i in range(1, 5):
             if active_level[i]:
                 game_completion[i] = "COMPLETE"
                 game_completion[i + 1] = "INCOMPLETE"
                 pygame.draw.circle(screen, colours["screen_colour"], levels_dict[i]["coin_graphic"], 10 * scale)
-        game_completion[4] = "LOCKED"
+        game_completion[5] = "LOCKED"
         pygame.draw.rect(screen, colours["player_colour"], player)
         # Using death screen features just for convenience. May change later.
         pygame.draw.rect(screen, colours["death_screen_colour"], death_screen)
         screen.blit(w_main_text, (600 * scale, 275 * scale))
         screen.blit(time_text, (600 * scale, 375 * scale))
-        if game_completion[3] != "COMPLETE":
+        if game_completion[4] != "COMPLETE":
             pygame.draw.rect(screen, colours["royal_blue"], w_playagain_button)
             screen.blit(w_playagain_text, (325 * scale, 675 * scale))
             pygame.draw.rect(screen, colours["red"], w_quit_button)
             screen.blit(w_quit_text, (693.3 * scale, 675 * scale))
             pygame.draw.rect(screen, colours["green"], w_nextlevel_button)
             screen.blit(w_nextlevel_text, (991.7 * scale, 675 * scale))
-        elif game_completion[3] == "COMPLETE":
+        elif game_completion[4] == "COMPLETE":
             pygame.draw.rect(screen, colours["royal_blue"], d_playagain_button)
             screen.blit(d_playagain_text, (375 * scale, 670 * scale))
             pygame.draw.rect(screen, colours["red"], d_quit_button)
@@ -605,25 +632,31 @@ while running:
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1: # Left click
                     mouse_x, mouse_y = pygame.mouse.get_pos()
-                    if mouse_x in range(int(300 * scale), int(533 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[3] != "COMPLETE":
+                    if mouse_x in range(int(300 * scale), int(533 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[4] != "COMPLETE":
                         active_screen = change_screen("win", "play", active_screen)
                         blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
                         start_time = time.time()
                         elapsed_time = 0
-                    if mouse_x in range(int(633 * scale), int(867 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[3] != "COMPLETE":
+                        active_speed_boost = 0
+                        active_jump_boost = 0
+                    if mouse_x in range(int(633 * scale), int(867 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[4] != "COMPLETE":
                         active_screen = change_screen("win", "main", active_screen)
-                    if mouse_x in range(int(967 * scale), int(1200 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[3] != "COMPLETE":
+                    if mouse_x in range(int(967 * scale), int(1200 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[4] != "COMPLETE":
                         active_level = change_level(active_level)
                         active_screen = change_screen("win", "play", active_screen)
                         blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
                         start_time = time.time()
                         elapsed_time = 0
-                    if mouse_x in range(int(300 * scale), int(700 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[3] == "COMPLETE":
+                        active_speed_boost = 0
+                        active_jump_boost = 0
+                    if mouse_x in range(int(300 * scale), int(700 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[4] == "COMPLETE":
                         active_screen = change_screen("win", "play", active_screen)
                         blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
                         start_time = time.time()
                         elapsed_time = 0
-                    if mouse_x in range(int(800 * scale), int(1200 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[3] == "COMPLETE":
+                        active_speed_boost = 0
+                        active_jump_boost = 0
+                    if mouse_x in range(int(800 * scale), int(1200 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[4] == "COMPLETE":
                         active_screen = change_screen("win", "main", active_screen)
                     
             if event.type == pygame.QUIT:
@@ -641,6 +674,8 @@ while running:
         screen.blit(d_playagain_text, (375 * scale, 670 * scale))
         pygame.draw.rect(screen, colours["red"], d_quit_button)
         screen.blit(d_quit_text, (950 * scale, 670 * scale))
+        active_speed_boost = 0
+        active_jump_boost = 0
 
         for event in pygame.event.get():
             if event.type == pygame.MOUSEBUTTONDOWN:
@@ -664,7 +699,7 @@ while running:
     if active_screen["play"]:
         screen.fill(colours["screen_colour"]) # background
 
-        for i in range(1, 4):
+        for i in range(1, 5):
             if active_level[i]:
                 platforms = levels_dict[i]["normal"]
                 bouncy_platforms = levels_dict[i]["bouncy"]
@@ -675,9 +710,22 @@ while running:
                 coin_graphic = levels_dict[i]["coin_graphic"]
                 lava_platforms = levels_dict[i]["lava"].copy()
                 moving_lava_platforms = levels_dict[i]["moving_lava"]
+                powerups = levels_dict[i]["powerups"]
 
         player.y -= velocity
         grounded = False
+
+        if active_speed_boost > 0:
+            active_speed_boost -= 1
+            move_speed = 10 * scale
+        else:
+            move_speed = 5 * scale
+
+        if active_jump_boost > 0:
+            active_jump_boost -= 1
+            jump_strength = 18 * scale
+        else:
+            jump_strength = 12 * scale
 
         for platform in platforms:
             player, velocity, landed = check_vertical_landing(player, platforms[platform], velocity)
@@ -692,6 +740,14 @@ while running:
             if player.colliderect(bouncy_platforms[platform]):
                 velocity = 17 * scale
                 grounded = False
+
+        for powerup in powerups:
+            if player.colliderect(powerups[powerup][0]):
+                if powerups[powerup][1] == "speedboost":
+                    active_speed_boost = 300
+                elif powerups[powerup][1] == "jumpboost":
+                    active_jump_boost = 300
+
 
         if not grounded:
             velocity -= gravity
@@ -770,6 +826,12 @@ while running:
             
         pygame.draw.rect(screen, colours["player_colour"], player)
         pygame.draw.circle(screen, colours["gold_yellow"], coin_graphic, 10 * scale)
+
+        for powerup in powerups:
+            if powerups[powerup][1] == "speedboost":
+                pygame.draw.rect(screen, colours["orange"], powerups[powerup][0])
+            elif powerups[powerup][1] == "jumpboost":
+                pygame.draw.rect(screen, colours["lime_green"], powerups[powerup][0])
         
         pygame.draw.rect(screen, colours["grey"], pause_button)
         pygame.draw.rect(screen, colours["white"], pause_button_shape1)
