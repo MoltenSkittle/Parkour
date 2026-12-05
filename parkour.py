@@ -1,7 +1,7 @@
+import copy
 import pygame
 import sys
 import time
-
 
 
 
@@ -212,6 +212,8 @@ levels_dict = {
         "coin_hitbox": pygame.Rect(1415 * scale, 265 * scale, 20 * scale, 20 * scale),
         "coin_graphic": (1425 * scale, 275 * scale),
         "powerups": {},
+        "enemies": {},
+        "og_enemies": {},
     },
     2: {
         "normal": {
@@ -282,6 +284,8 @@ levels_dict = {
         "coin_hitbox": pygame.Rect(1415 * scale, 220 * scale, 20 * scale, 20 * scale),
         "coin_graphic": (1425 * scale, 230 * scale),
         "powerups": {},
+        "enemies": {},
+        "og_enemies": {},
     },
     3: {
         "normal": {
@@ -392,6 +396,8 @@ levels_dict = {
         "coin_hitbox": pygame.Rect(115 * scale, 740 * scale, 20 * scale, 20 * scale),
         "coin_graphic": (125 * scale, 750 * scale),
         "powerups": {},
+        "enemies": {},
+        "og_enemies": {},
     },
     4: {
         "normal": {
@@ -400,7 +406,7 @@ levels_dict = {
             "platform1": pygame.Rect(50 * scale, 900 * scale, 250 * scale, 100 * scale),
             "platform2": pygame.Rect(500 * scale, 900 * scale, 250 * scale, 100 * scale),
             "platform3": pygame.Rect(950 * scale, 900 * scale, 250 * scale, 100 * scale),
-            "platform4": pygame.Rect(1300 * scale, 775 * scale, 50 * scale, 10 * scale),
+            "platform4": pygame.Rect(1300 * scale, 775 * scale, 75 * scale, 10 * scale),
             "platform5": pygame.Rect(50 * scale, 650 * scale, 1250 * scale, 10 * scale),
         },
         "bouncy": {},
@@ -420,13 +426,14 @@ levels_dict = {
             "powerup1": [pygame.Rect(150 * scale, 875 * scale, 20 * scale, 20 * scale), "speedboost"],
             "powerup2": [pygame.Rect(1075 * scale, 875 * scale, 20 * scale, 20 * scale), "jumpboost"],
         },
-        # add enemies after building the basis of the level
-        #enemies": {
-        #"enemy1": [pygame.Rect]
-        #}
+        "enemies": {
+            "enemy1": pygame.Rect(500 * scale, 625 * scale, 25 * scale, 25 * scale), # gotta render these guys as players
+        },
+        "og_enemies": {
+            "enemy1": pygame.Rect(500 * scale, 625 * scale, 25 * scale, 25 * scale),
+        },
     }
 }
-
 
 # Game Screen Ends Here
 
@@ -478,12 +485,20 @@ def reset_level(active_level, levels_dict, og_platforms, moving_platforms, movin
     for i in range(1, 5):
         if active_level[i]:
             levels_dict[i]["player"] = levels_dict[i]["og_player"].copy()
+            levels_dict[i]["enemies"] = copy.deepcopy(levels_dict[i]["og_enemies"])
     for platform in og_platforms:
         if platform in moving_platforms:
             moving_platforms[platform][0] = og_platforms[platform][0].copy()
         if platform in moving_lava_platforms:
             moving_lava_platforms[platform][0] = og_platforms[platform][0].copy()
     return blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms
+
+def enemy_find_player(enemy, player):
+    if enemy.x < player.x:
+        enemy.x += 1
+    elif enemy.x > player.x:
+        enemy.x -= 1
+    return enemy
 
 # Game Loop
 running = True
@@ -711,9 +726,14 @@ while running:
                 lava_platforms = levels_dict[i]["lava"].copy()
                 moving_lava_platforms = levels_dict[i]["moving_lava"]
                 powerups = levels_dict[i]["powerups"]
+                enemies = levels_dict[i]["enemies"]
+                og_enemies = levels_dict[i]["og_enemies"]
 
         player.y -= velocity
         grounded = False
+        forgotten1 = None
+        forgotten2 = None
+
 
         if active_speed_boost > 0:
             active_speed_boost -= 1
@@ -731,6 +751,8 @@ while running:
             player, velocity, landed = check_vertical_landing(player, platforms[platform], velocity)
             if landed:
                 grounded = True
+            for enemy in enemies:
+                enemies[enemy], forgotten1, forgotten2 = check_vertical_landing(enemies[enemy], platforms[platform], 0)
         for platform in moving_platforms:
             player, velocity, landed = check_vertical_landing(player, moving_platforms[platform][0], velocity)
             if landed:
@@ -741,6 +763,7 @@ while running:
                 velocity = 17 * scale
                 grounded = False
 
+
         for powerup in powerups:
             if player.colliderect(powerups[powerup][0]):
                 if powerups[powerup][1] == "speedboost":
@@ -748,6 +771,10 @@ while running:
                 elif powerups[powerup][1] == "jumpboost":
                     active_jump_boost = 300
 
+        for enemy in enemies:
+            enemy = enemy_find_player(enemies[enemy], player)
+            if player.colliderect(enemy):
+                active_screen = change_screen("play", "death", active_screen)
 
         if not grounded:
             velocity -= gravity
@@ -832,6 +859,9 @@ while running:
                 pygame.draw.rect(screen, colours["orange"], powerups[powerup][0])
             elif powerups[powerup][1] == "jumpboost":
                 pygame.draw.rect(screen, colours["lime_green"], powerups[powerup][0])
+
+        for enemy in enemies:
+            pygame.draw.rect(screen, colours["lava_colour"], enemies[enemy])
         
         pygame.draw.rect(screen, colours["grey"], pause_button)
         pygame.draw.rect(screen, colours["white"], pause_button_shape1)
