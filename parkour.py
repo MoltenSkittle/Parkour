@@ -4,23 +4,6 @@ import random
 import sys
 import time
 
-""" 
-Changes to make:
-
-(SPECIFIC)
-- Settings
-- Add level 4
-
-- Maybe add cheat codes after? It's to try out new levels.
-
-(GENERAL)
-- Continue developing individual levels
-    - Add/develop more types of platforms
-- Brainstorm more features to add to the main screen
-- Add art
-    - Maybe make it go daytime to nighttime (and travel to different biomes) 
-"""
-
 
 game_width = 1080
 game_height = 720
