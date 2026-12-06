@@ -1,5 +1,6 @@
 import copy
 import pygame
+import random
 import sys
 import time
 
@@ -34,7 +35,6 @@ def check_vertical_landing(player, platform, velocity): # hitting roof / touchin
         return player, velocity, True
 
 def check_horizontal_landing(player, platform, direction): # hitting wall to the side.
-
     if player.colliderect(platform) and direction == "left":
         player.left = platform.right
 
@@ -92,7 +92,7 @@ colours = {
     "black": (0, 0, 0),
     "bouncy_colour": (255, 159, 0),
     "periwinkle": (177, 219, 255),
-    "light_green": (198, 255, 195),
+    "light_green": (117, 255, 126),
     "white": (255, 255, 255),
     "orange": (255, 130, 18),
     "lime_green": (95, 255, 0),
@@ -122,10 +122,16 @@ p_restart_text = w_button_font.render("Restart", True, colours["black"])
 p_quit_text = w_button_font.render("Quit", True, colours["black"])
 p_resume_text = w_button_font.render("Resume", True, colours["black"])
 
-
-velocity = 0
+# have to note how many enemies there are. could use a design where I have all the enemies in one dict.
+velocities = {
+    "player": 0,
+    "enemy1": 0,
+    "enemy2": 0,
+    "enemy3": 0,
+}
 gravity = 1 * scale
 jump_strength = 12 * scale
+bot_jump_strength = 12 * scale
 move_speed = 5 * scale
 active_speed_boost = 0
 active_jump_boost = 0
@@ -408,6 +414,10 @@ levels_dict = {
             "platform3": pygame.Rect(950 * scale, 900 * scale, 250 * scale, 100 * scale),
             "platform4": pygame.Rect(1300 * scale, 775 * scale, 75 * scale, 10 * scale),
             "platform5": pygame.Rect(50 * scale, 650 * scale, 1250 * scale, 10 * scale),
+            "platform6": pygame.Rect(650 * scale, 600 * scale, 10 * scale, 50 * scale),
+            "platform7": pygame.Rect(50 * scale, 575 * scale, 40 * scale, 10 * scale),
+            "platform8": pygame.Rect(100 * scale, 520 * scale, 1400 * scale, 10 * scale),
+            "platform9": pygame.Rect(50 * scale, 390 * scale, 1300 * scale, 10 * scale),
         },
         "bouncy": {},
         "moving": {},
@@ -426,11 +436,15 @@ levels_dict = {
             "powerup1": [pygame.Rect(150 * scale, 875 * scale, 20 * scale, 20 * scale), "speedboost"],
             "powerup2": [pygame.Rect(1075 * scale, 875 * scale, 20 * scale, 20 * scale), "jumpboost"],
         },
-        "enemies": {
-            "enemy1": pygame.Rect(500 * scale, 625 * scale, 25 * scale, 25 * scale), # gotta render these guys as players
+        "enemies": { # SYNTAX: [rectangle properties, monitoring range, type of enemy]
+            "enemy1": [pygame.Rect(500 * scale, 625 * scale, 25 * scale, 25 * scale), (50 * scale, 650 * scale, 530 * scale, 650 * scale), "left", "normal"],
+            "enemy2": [pygame.Rect(700 * scale, 625 * scale, 25 * scale, 25 * scale), (660 * scale, 1300 * scale, 530 * scale, 650 * scale), "right", "normal"],
+            "enemy3": [pygame.Rect(600 * scale, 495 * scale, 25 * scale, 25 * scale), (100 * scale, 1450 * scale, 400 * scale, 520 * scale), "left", "jumping"],
         },
         "og_enemies": {
-            "enemy1": pygame.Rect(500 * scale, 625 * scale, 25 * scale, 25 * scale),
+            "enemy1": [pygame.Rect(500 * scale, 625 * scale, 25 * scale, 25 * scale), (50 * scale, 650 * scale, 530 * scale, 650 * scale), "left", "normal"],
+            "enemy2": [pygame.Rect(700 * scale, 625 * scale, 25 * scale, 25 * scale), (660 * scale, 1300 * scale, 530 * scale, 650 * scale), "right", "normal"],
+            "enemy3": [pygame.Rect(600 * scale, 495 * scale, 25 * scale, 25 * scale), (100 * scale, 1450 * scale, 400 * scale, 520 * scale), "left", "jumping"],
         },
     }
 }
@@ -481,7 +495,8 @@ def identify_level(active_level):
 def reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms):
     blocked_left = False
     blocked_right = False
-    velocity = 0
+    for velocity in velocities:
+        velocities[velocity] = 0
     for i in range(1, 5):
         if active_level[i]:
             levels_dict[i]["player"] = levels_dict[i]["og_player"].copy()
@@ -491,13 +506,29 @@ def reset_level(active_level, levels_dict, og_platforms, moving_platforms, movin
             moving_platforms[platform][0] = og_platforms[platform][0].copy()
         if platform in moving_lava_platforms:
             moving_lava_platforms[platform][0] = og_platforms[platform][0].copy()
-    return blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms
+    return blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms
 
-def enemy_find_player(enemy, player):
+def enemy_find_player(enemy, player, platforms, moving_platforms, lava_platforms, moving_lava_platforms):
     if enemy.x < player.x:
-        enemy.x += 1
+        enemy.x += 3 * scale
+        for platform in platforms:
+            enemy = check_horizontal_landing(enemy, platforms[platform], "right")
+        for platform in moving_platforms:
+            enemy = check_horizontal_landing(enemy, moving_platforms[platform][0], "right")
+        for lava in lava_platforms:
+            enemy = check_horizontal_landing(enemy, lava_platforms[lava], "right")
+        for lava in moving_lava_platforms:
+            enemy = check_horizontal_landing(enemy, moving_lava_platforms[lava][0], "right")
     elif enemy.x > player.x:
-        enemy.x -= 1
+        enemy.x -= 3 * scale
+        for platform in platforms:
+            enemy = check_horizontal_landing(enemy, platforms[platform], "left")
+        for platform in moving_platforms:
+            enemy = check_horizontal_landing(enemy, moving_platforms[platform][0], "left")
+        for lava in lava_platforms:
+            enemy = check_horizontal_landing(enemy, lava_platforms[lava], "left")
+        for lava in moving_lava_platforms:
+            enemy = check_horizontal_landing(enemy, moving_lava_platforms[lava][0], "left")
     return enemy
 
 # Game Loop
@@ -546,6 +577,8 @@ while running:
             pygame.draw.rect(screen, colours["periwinkle"], levels_box[i])
             if game_completion[i] == "COMPLETE":
                 pygame.draw.rect(screen, colours["light_green"], levels_box[i])
+            if game_completion[i] == "INCOMPLETE":
+                pygame.draw.rect(screen, colours["gold_yellow"], levels_box[i])
         screen.blit(levels_lvl1_text, (225 * scale, 400 * scale))
         screen.blit(levels_lvl2_text, (425 * scale, 650 * scale))
         screen.blit(levels_lvl3_text, (625 * scale, 400 * scale))
@@ -566,7 +599,8 @@ while running:
                             active_screen = change_screen("levels", "play", active_screen)
                             blocked_left = False
                             blocked_right = False
-                            velocity = 0
+                            for velocity in velocities:
+                                velocities[velocity] = 0
                             levels_dict[i]["player"] = levels_dict[i]["og_player"].copy()
                             start_time = time.time()
                             elapsed_time = 0
@@ -597,7 +631,7 @@ while running:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
                     if mouse_x in range(w_playagain_button[0], w_playagain_button[0] + w_playagain_button[2]) and mouse_y in range(w_playagain_button[1], w_playagain_button[1] + w_playagain_button[3]):
                         active_screen = change_screen("pause", "play", active_screen)
-                        blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
+                        blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
                         start_time = time.time()
                         elapsed_time = 0
                         active_speed_boost = 0
@@ -649,7 +683,7 @@ while running:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
                     if mouse_x in range(int(300 * scale), int(533 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[4] != "COMPLETE":
                         active_screen = change_screen("win", "play", active_screen)
-                        blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
+                        blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
                         start_time = time.time()
                         elapsed_time = 0
                         active_speed_boost = 0
@@ -659,14 +693,14 @@ while running:
                     if mouse_x in range(int(967 * scale), int(1200 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[4] != "COMPLETE":
                         active_level = change_level(active_level)
                         active_screen = change_screen("win", "play", active_screen)
-                        blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
+                        blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
                         start_time = time.time()
                         elapsed_time = 0
                         active_speed_boost = 0
                         active_jump_boost = 0
                     if mouse_x in range(int(300 * scale), int(700 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[4] == "COMPLETE":
                         active_screen = change_screen("win", "play", active_screen)
-                        blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
+                        blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
                         start_time = time.time()
                         elapsed_time = 0
                         active_speed_boost = 0
@@ -698,7 +732,7 @@ while running:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
                     if mouse_x in range(int(300 * scale), int(700 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)):
                         active_screen = change_screen("death", "play", active_screen)
-                        blocked_left, blocked_right, velocity, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
+                        blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
                         start_time = time.time()
                         elapsed_time = 0
                     if mouse_x in range(int(800 * scale), int(1200 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)):
@@ -729,10 +763,15 @@ while running:
                 enemies = levels_dict[i]["enemies"]
                 og_enemies = levels_dict[i]["og_enemies"]
 
-        player.y -= velocity
-        grounded = False
-        forgotten1 = None
-        forgotten2 = None
+        player.y -= velocities["player"]
+        for enemy in enemies:
+            enemies[enemy][0].y -= velocities[enemy]
+        grounded = {
+            "player": False,
+            "enemy1": False,
+            "enemy2": False,
+            "enemy3": False,
+        }
 
 
         if active_speed_boost > 0:
@@ -748,20 +787,44 @@ while running:
             jump_strength = 12 * scale
 
         for platform in platforms:
-            player, velocity, landed = check_vertical_landing(player, platforms[platform], velocity)
+            player, velocities["player"], landed = check_vertical_landing(player, platforms[platform], velocities["player"])
             if landed:
-                grounded = True
+                grounded["player"] = True
             for enemy in enemies:
-                enemies[enemy], forgotten1, forgotten2 = check_vertical_landing(enemies[enemy], platforms[platform], 0)
+                enemies[enemy][0], velocities[enemy], landed = check_vertical_landing(enemies[enemy][0], platforms[platform], velocities[enemy])
+                if landed:
+                    grounded[enemy] = True
+
         for platform in moving_platforms:
-            player, velocity, landed = check_vertical_landing(player, moving_platforms[platform][0], velocity)
+            player, velocities["player"], landed = check_vertical_landing(player, moving_platforms[platform][0], velocities["player"])
             if landed:
-                grounded = True
+                grounded["player"] = True
+            for enemy in enemies:
+                enemies[enemy][0], velocities[enemy], landed = check_vertical_landing(enemies[enemy][0], moving_platforms[platform][0], velocities[enemy])
+                if landed:
+                    grounded[enemy] = True
 
         for platform in bouncy_platforms:
             if player.colliderect(bouncy_platforms[platform]):
-                velocity = 17 * scale
-                grounded = False
+                velocities["player"] = 17 * scale
+                grounded["player"] = False
+            for enemy in enemies:
+                if enemies[enemy][0].colliderect(bouncy_platforms[platform]):
+                    velocities[enemy] = 17 * scale
+                    grounded[enemy] = False
+
+        for lava in lava_platforms:
+            for enemy in enemies:
+                if enemies[enemy][0].colliderect(lava_platforms[lava]):
+                    enemies[enemy][0], velocities[enemy], landed = check_vertical_landing(enemies[enemy][0], lava_platforms[lava], velocities[enemy])
+                    if landed:
+                        grounded[enemy] = True
+
+        for lava in moving_lava_platforms:
+            for enemy in enemies:
+                enemies[enemy][0], velocities[enemy], landed = check_vertical_landing(enemies[enemy][0], moving_lava_platforms[lava][0], velocities[enemy])
+                if landed:
+                    grounded[enemy] = True
 
 
         for powerup in powerups:
@@ -772,12 +835,34 @@ while running:
                     active_jump_boost = 300
 
         for enemy in enemies:
-            enemy = enemy_find_player(enemies[enemy], player)
-            if player.colliderect(enemy):
+            if player.x in range(int(enemies[enemy][1][0]), int(enemies[enemy][1][1])) and player.y in range(int(enemies[enemy][1][2]), int(enemies[enemy][1][3])):
+                enemies[enemy][0] = enemy_find_player(enemies[enemy][0], player, platforms, moving_platforms, lava_platforms, moving_lava_platforms)
+            else:
+                if enemies[enemy][2] == "left":
+                    if enemies[enemy][0].left <= enemies[enemy][1][0]:
+                        enemies[enemy][2] = "right"
+                    else:
+                        enemies[enemy][0].x -= 1 * scale
+                if enemies[enemy][2] == "right":
+                    if enemies[enemy][0].right >= enemies[enemy][1][1]:
+                        enemies[enemy][2] = "left"
+                    else:
+                        enemies[enemy][0].x += 1 * scale
+            if enemies[enemy][3] == "jumping":
+                random_number = random.randint(1, 100)
+                if random_number == 1:
+                    if grounded[enemy]:
+                        velocities[enemy] += bot_jump_strength
+                        grounded[enemy] = False
+
+            if player.colliderect(enemies[enemy][0]):
                 active_screen = change_screen("play", "death", active_screen)
 
-        if not grounded:
-            velocity -= gravity
+        if not grounded["player"]:
+            velocities["player"] -= gravity
+        for enemy in enemies:
+            if not grounded[enemy]:
+                velocities[enemy] -= gravity
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -788,9 +873,9 @@ while running:
                     pygame.quit()
                     sys.exit()
                 if event.key in (pygame.K_w, pygame.K_UP, pygame.K_SPACE):
-                    if grounded:
-                        velocity += jump_strength
-                        grounded = False
+                    if grounded["player"]:
+                        velocities["player"] += jump_strength
+                        grounded["player"] = False
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1:  # Left click
                     mouse_x, mouse_y = pygame.mouse.get_pos()
@@ -861,7 +946,7 @@ while running:
                 pygame.draw.rect(screen, colours["lime_green"], powerups[powerup][0])
 
         for enemy in enemies:
-            pygame.draw.rect(screen, colours["lava_colour"], enemies[enemy])
+            pygame.draw.rect(screen, colours["lava_colour"], enemies[enemy][0])
         
         pygame.draw.rect(screen, colours["grey"], pause_button)
         pygame.draw.rect(screen, colours["white"], pause_button_shape1)
