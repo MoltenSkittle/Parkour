@@ -121,7 +121,6 @@ p_restart_text = w_button_font.render("Restart", True, colours["black"])
 p_quit_text = w_button_font.render("Quit", True, colours["black"])
 p_resume_text = w_button_font.render("Resume", True, colours["black"])
 
-# have to note how many enemies there are. could use a design where I have all the enemies in one dict.
 velocities = {
     "player": 0,
     "enemy1": 0,
@@ -138,22 +137,23 @@ move_speed = 5 * scale
 active_speed_boost = 0
 active_jump_boost = 0
 game_completion = {
-    1: "COMPLETE",
-    2: "COMPLETE",
-    3: "COMPLETE",
-    4: "INCOMPLETE",
+    1: "INCOMPLETE",
+    2: "LOCKED",
+    3: "LOCKED",
+    4: "LOCKED",
     5: "LOCKED",
 }
 
-# Starting Screen
+
+# Main Screen
 starting_screen_bg = pygame.Rect(0, 0, 1500 * scale, 1000 * scale)
 title_font = pygame.font.SysFont('calibri', int(100 * scale))
 title_text = title_font.render("ParkourPro", True, colours["black"])
 play_button = pygame.Rect(400 * scale, 400 * scale, 700 * scale, 100 * scale)
 main_bt_font = pygame.font.SysFont('calibri', int(55 * scale))
 play_bt_text = main_bt_font.render("Play", True, colours["black"])
-tutorial_button = pygame.Rect(400 * scale, 550 * scale, 700 * scale, 100 * scale)
-tutorial_bt_text = main_bt_font.render("Tutorial", True, colours["black"])
+cheat_button = pygame.Rect(400 * scale, 550 * scale, 700 * scale, 100 * scale)
+cheat_bt_text = main_bt_font.render("Cheat", True, colours["black"])
 
 # Levels Screen
 levels_title_text = title_font.render("Levels", True, colours["black"])
@@ -169,6 +169,22 @@ levels_box = {
     4: pygame.Rect(800 * scale, 600 * scale, 175 * scale, 175 * scale),
     5: pygame.Rect(1000 * scale, 350 * scale, 175 * scale, 175 * scale),
 }
+
+# Cheat Screen
+cheat_title_text = title_font.render("Cheating Menu", True, colours["black"])
+cheat_game_completion = {
+    1: [True, pygame.Rect(200 * scale, 300 * scale, 200 * scale, 80 * scale)],
+    2: [False, pygame.Rect(200 * scale, 400 * scale, 200 * scale, 80 * scale)],
+    3: [False, pygame.Rect(200 * scale, 500 * scale, 200 * scale, 80 * scale)],
+    4: [False, pygame.Rect(200 * scale, 600 * scale, 200 * scale, 80 * scale)],
+}
+c_lvl1_completion_text = main_bt_font.render("LEVEL 1", True, colours["black"])
+c_lvl2_completion_text = main_bt_font.render("LEVEL 2", True, colours["black"])
+c_lvl3_completion_text = main_bt_font.render("LEVEL 3", True, colours["black"])
+c_lvl4_completion_text = main_bt_font.render("LEVEL 4", True, colours["black"])
+c_completion_explain = lvlbox_font.render("Select what levels to gain access to.", True, colours["black"])
+c_save_button = pygame.Rect(600 * scale, 775 * scale, 300 * scale, 100 * scale)
+c_save_text = main_bt_font.render("Save", True, colours["black"])
 
 # Win Screen
 w_playagain_button = pygame.Rect(300 * scale, 650 * scale, 233 * scale, 100 * scale)
@@ -501,6 +517,7 @@ blocked_left = False
 blocked_right = False
 
 active_screen = {
+    "cheat": False,
     "death": False,
     "levels": False,
     "lose": False,
@@ -576,9 +593,67 @@ def enemy_find_player(enemy, player, platforms, moving_platforms, lava_platforms
             enemy = check_horizontal_landing(enemy, moving_lava_platforms[lava][0], "left")
     return enemy
 
+def change_cheat_completion(button_clicked, completion_dict):
+    if button_clicked == 4 or completion_dict[button_clicked + 1][0] == False:
+        completion_dict[button_clicked][0] = not completion_dict[button_clicked][0]
+        if completion_dict[button_clicked][0]:
+            for i in range(1, button_clicked):
+                completion_dict[i][0] = True
+    return completion_dict
+
 # Game Loop
 running = True
 while running:
+
+# Cheat Screen 
+    if active_screen["cheat"]:
+        pygame.draw.rect(screen, colours["skyblue"], starting_screen_bg)
+        screen.blit(cheat_title_text, (400 * scale, 100 * scale))
+        pygame.draw.rect(screen, colours["blue"], m_back_button)
+        screen.blit(back_text, (92 * scale, 67 * scale))
+
+        for level in cheat_game_completion:
+            if cheat_game_completion[level][0]:
+                pygame.draw.rect(screen, colours["green"], cheat_game_completion[level][1])
+            else:
+                pygame.draw.rect(screen, colours["grey"], cheat_game_completion[level][1])
+
+        screen.blit(c_lvl1_completion_text, (220 * scale, 310 * scale))
+        screen.blit(c_lvl2_completion_text, (220 * scale, 410 * scale))
+        screen.blit(c_lvl3_completion_text, (220 * scale, 510 * scale))
+        screen.blit(c_lvl4_completion_text, (220 * scale, 610 * scale))
+        screen.blit(c_completion_explain, (200 * scale, 270 * scale))
+
+        pygame.draw.rect(screen, colours["green"], c_save_button)
+        screen.blit(c_save_text, (700 * scale, 800 * scale))
+
+        for event in pygame.event.get():
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == 1:
+                    mouse_x, mouse_y = pygame.mouse.get_pos()
+                    if mouse_x in range(m_back_button[0], m_back_button[0] + m_back_button[2]) and mouse_y in range(m_back_button[1], m_back_button[1] + m_back_button[3]):
+                        active_screen = change_screen("cheat", "main", active_screen)
+                    if mouse_x in range(c_save_button[0], c_save_button[0] + c_save_button[2]) and mouse_y in range(c_save_button[1], c_save_button[1] + c_save_button[3]):
+                        game_completion[1] = "INCOMPLETE"
+                        for i in range(2, 5):
+                            game_completion[i] = "LOCKED"
+                        for i in range(2, 5):
+                            if cheat_game_completion[i][0]:
+                                game_completion[i - 1] = "COMPLETE"
+                                game_completion[i] = "INCOMPLETE"
+                        active_screen = change_screen("cheat", "main", active_screen)
+                    for i in range(2, 5):
+                        if mouse_x in range(cheat_game_completion[i][1][0], cheat_game_completion[i][1][0] + cheat_game_completion[i][1][2]) and mouse_y in range(cheat_game_completion[i][1][1], cheat_game_completion[i][1][1] + cheat_game_completion[i][1][3]):
+                            cheat_game_completion = change_cheat_completion(i, cheat_game_completion)
+
+        # Handling exiting the game
+            if event.type == pygame.QUIT:
+                running = False
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    pygame.quit()
+                    sys.exit()
+
 
 # Main Screen
     if active_screen["main"]:
@@ -586,25 +661,26 @@ while running:
         screen.blit(title_text, (500 * scale, 100 * scale))
         pygame.draw.rect(screen, colours["green"], play_button)
         screen.blit(play_bt_text, (650 * scale, 425 * scale))
+        pygame.draw.rect(screen, colours["green"], cheat_button)
+        screen.blit(cheat_bt_text, (650 * scale, 575 * scale))
 
-        # Handling exiting the game
         for event in pygame.event.get():
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1: # Left click
                     mouse_x, mouse_y = pygame.mouse.get_pos()
                     if mouse_x in range(play_button[0], play_button[0] + play_button[2]) and mouse_y in range(play_button[1], play_button[1] + play_button[3]):
                         active_screen = change_screen("main", "levels", active_screen)
-                    """
-                    if mouse_x in range(tutorial_button[0], tutorial_button[0] + tutorial_button[2]) and mouse_y in range(tutorial_button[1], tutorial_button[1] + tutorial_button[3]):
-                        active_screen = change_screen("main", "tutorial", active_screen)
-                    """
+                    if mouse_x in range(cheat_button[0], cheat_button[0] + cheat_button[2]) and mouse_y in range(cheat_button[1], cheat_button[1] + cheat_button[3]):
+                        active_screen = change_screen("main", "cheat", active_screen)
 
+        # Handling exiting the game
             if event.type == pygame.QUIT:
                 running = False
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     pygame.quit()
                     sys.exit()
+
 
 # Levels Screen
     if active_screen["levels"]:
@@ -935,6 +1011,12 @@ while running:
                     if grounded["player"]:
                         velocities["player"] += jump_strength
                         grounded["player"] = False
+                if event.key == pygame.K_r:
+                    blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
+                    start_time = time.time()
+                    elapsed_time = 0
+                    active_speed_boost = 0
+                    active_jump_boost = 0
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1:  # Left click
                     mouse_x, mouse_y = pygame.mouse.get_pos()
@@ -958,7 +1040,7 @@ while running:
             for platform in moving_platforms:
                 player = check_horizontal_landing(player, moving_platforms[platform][0], "right")
 
-        if player.colliderect(coin_hitbox): # NOTE Maybe I can invent a coin hitbox later that's circular. Like check if the player is in the circle's area.
+        if player.colliderect(coin_hitbox):
             active_screen = change_screen("play", "win", active_screen)
             end_time = time.time()
             elapsed_time += end_time - start_time
