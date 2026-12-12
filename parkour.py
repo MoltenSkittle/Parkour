@@ -128,7 +128,7 @@ def hz_scrolling_platforms(platform, min, max, speed, expressed_cooldown, consta
 pygame.init()
 
 screen = pygame.display.set_mode((game_width, game_height))
-pygame.display.set_caption("Parkour")
+pygame.display.set_caption("ParkourPro")
 clock = pygame.time.Clock()
 game_surface = pygame.Surface((game_width, game_height))
 colours = {
@@ -185,7 +185,9 @@ velocities = {
     "enemy4": 0,
     "enemy5": 0,
     "enemy6": 0,
+    "enemy7": 0,
 }
+
 gravity = 1 * scale
 jump_strength = 12 * scale
 bot_jump_strength = 12 * scale
@@ -205,12 +207,14 @@ game_completion = {
 starting_screen_bg = pygame.Rect(0, 0, 1500 * scale, 1000 * scale)
 title_font = pygame.font.SysFont('calibri', int(100 * scale))
 title_text = title_font.render("ParkourPro", True, colours["black"])
-play_button = pygame.Rect(400 * scale, 400 * scale, 700 * scale, 100 * scale)
+play_button = pygame.Rect(400 * scale, 350 * scale, 700 * scale, 100 * scale)
 main_bt_font = pygame.font.SysFont('calibri', int(55 * scale))
 play_bt_text = main_bt_font.render("Play", True, colours["black"])
-shop_button = pygame.Rect(400 * scale, 550 * scale, 700 * scale, 100 * scale)
+shop_button = pygame.Rect(400 * scale, 500 * scale, 700 * scale, 100 * scale)
 shop_bt_text = main_bt_font.render("Shop", True, colours["black"])
-cheat_button = pygame.Rect(400 * scale, 700 * scale, 700 * scale, 100 * scale)
+settings_button = pygame.Rect(400 * scale, 650 * scale, 700 * scale, 100 * scale)
+settings_bt_text = main_bt_font.render("Settings", True, colours["black"])
+cheat_button = pygame.Rect(400 * scale, 800 * scale, 700 * scale, 100 * scale)
 cheat_bt_text = main_bt_font.render("Cheat", True, colours["black"])
 
 # Levels Screen
@@ -230,6 +234,9 @@ levels_box = {
 
 # Shop Screen
 shop_title_text = title_font.render("ParkourPro Shop", True, colours["black"])
+
+# Settings Screen
+settings_title_text = title_font.render("Settings", True, colours["black"])
 
 # Cheat Screen
 cheat_title_text = title_font.render("Cheating Menu", True, colours["black"])
@@ -560,7 +567,7 @@ levels_dict = {
             "powerup1": [pygame.Rect(150 * scale, 875 * scale, 20 * scale, 20 * scale), "speedboost"],
             "powerup2": [pygame.Rect(1075 * scale, 875 * scale, 20 * scale, 20 * scale), "jumpboost"],
         },
-        "enemies": { # SYNTAX: [rectangle properties, monitoring range, type of enemy]
+        "enemies": { # SYNTAX: [rectangle properties, monitoring range (x1 to x2, y1 to y2), type of enemy]
             "enemy1": [pygame.Rect(500 * scale, 625 * scale, 25 * scale, 25 * scale), (100 * scale, 650 * scale, 530 * scale, 650 * scale), "left", "normal"],
             "enemy2": [pygame.Rect(700 * scale, 625 * scale, 25 * scale, 25 * scale), (660 * scale, 1300 * scale, 530 * scale, 650 * scale), "right", "normal"],
             "enemy3": [pygame.Rect(600 * scale, 495 * scale, 25 * scale, 25 * scale), (100 * scale, 1350 * scale, 400 * scale, 520 * scale), "left", "jumping"],
@@ -582,21 +589,28 @@ levels_dict = {
             "wallleft": pygame.Rect(0 * scale, 0 * scale, 50 * scale, 1000 * scale),
             "wallright": pygame.Rect(1450 * scale, 0 * scale, 50 * scale, 1000 * scale),
             "platform1": pygame.Rect(1300 * scale, 950 * scale, 150 * scale, 50 * scale),
+            "platform2": pygame.Rect(100 * scale, 650 * scale, 1350 * scale, 10 * scale),
+            "platform3": pygame.Rect(870 * scale, 800 * scale, 50 * scale, 10 * scale),
+            "platform4": pygame.Rect(500 * scale, 760 * scale, 50 * scale, 10 * scale),
+            "platform5": pygame.Rect(100 * scale, 925 * scale, 100 * scale, 10 * scale),
+            "platform6": pygame.Rect(50 * scale, 450 * scale, 1350 * scale, 10 * scale),
+            "platform7": pygame.Rect(250 * scale, 520 * scale, 100 * scale, 132 * scale),
+
         },
         "bouncy": {
-
+            "platform1": pygame.Rect(200 * scale, 640 * scale, 50 * scale, 12 * scale),
         },
         "moving": {
-
+            "platform1": [pygame.Rect(50 * scale, 925 * scale, 50 * scale, 10 * scale), [2 * scale, 635 * scale, 935 * scale, "up", "vertical"]],
         },
         "moving_lava": {
 
         },
         "lava": {
-
+            "lava1": pygame.Rect(50 * scale, 975 * scale, 1950 * scale, 25 * scale),
         },
         "og": {
-
+            "platform1": [pygame.Rect(50 * scale, 925 * scale, 50 * scale, 10 * scale), [2 * scale, 635 * scale, 935 * scale, "up", "vertical"]],
         },
         "player": pygame.Rect(1325 * scale, 875 * scale, 25 * scale, 25 * scale),
         "og_player": pygame.Rect(1325 * scale, 875 * scale, 25 * scale, 25 * scale),
@@ -606,24 +620,38 @@ levels_dict = {
 
         },
         "enemies": {
-
+            "enemy7": [pygame.Rect(350 * scale, 625 * scale, 25 * scale, 25 * scale), (350 * scale, 950 * scale, 460 * scale, 650 * scale), "right", "ambush", 0],
         },
         "og_enemies": {
-
+            "enemy7": [pygame.Rect(350 * scale, 625 * scale, 25 * scale, 25 * scale), (350 * scale, 950 * scale, 460 * scale, 650 * scale), "right", "ambush", 0],
         },
 
         # start, end, velocity, expressed cooldown, constant cooldown in ms, direction (for middle tuple)
         "scroller_platforms": { # BUG not moving. Could be many things.
-            "scroller1": [pygame.Rect(300 * scale, 689 * scale, 40 * scale, 10 * scale), [300 * scale, 700 * scale, 2 * scale, 0, 3000, "UP"], "vertical"],
-            "scroller2": [pygame.Rect(500 * scale, 800 * scale, 40 * scale, 10 * scale), [300 * scale, 700 * scale, 2 * scale, 0, 3000, "RIGHT"], "horizontal"],
+            "scroller1": [pygame.Rect(1210 * scale, 880 * scale, 50 * scale, 10 * scale), [990 * scale, 1320 * scale, 1 * scale, 0, 60, "LEFT"], "horizontal"],
+            "scroller2": [pygame.Rect(1270 * scale, 830 * scale, 50 * scale, 10 * scale), [950 * scale, 1280 * scale, 1 * scale, 0, 60, "LEFT"], "horizontal"],
+            "scroller3": [pygame.Rect(790 * scale, 720 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 60, "UP"], "vertical"],
+            "scroller4": [pygame.Rect(720 * scale, 780 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 60, "UP"], "vertical"],
+            "scroller5": [pygame.Rect(650 * scale, 850 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 60, "UP"], "vertical"],
+            "scroller6": [pygame.Rect(580 * scale, 940 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 60, "UP"], "vertical"],
+            "scroller7": [pygame.Rect(220 * scale, 810 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 60, "RIGHT"], "horizontal"], 
+            "scroller8": [pygame.Rect(430 * scale, 860 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 60, "RIGHT"], "horizontal"], 
+            "scroller9": [pygame.Rect(350 * scale, 770 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 60, "RIGHT"], "horizontal"], 
+            "scroller10": [pygame.Rect(290 * scale, 925 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 60, "RIGHT"], "horizontal"], 
+            # continue making this section.
         },
         "og_scroller_platforms": {
-            "scroller1": [pygame.Rect(300 * scale, 689 * scale, 40 * scale, 10 * scale), [300 * scale, 700 * scale, 2 * scale, 0, 3000, "UP"], "horizontal"],
-            "scroller2": [pygame.Rect(500 * scale, 800 * scale, 40 * scale, 10 * scale), [300 * scale, 700 * scale, 2 * scale, 0, 3000, "RIGHT"], "horizontal"],
+            "scroller1": [pygame.Rect(1210 * scale, 880 * scale, 50 * scale, 10 * scale), [990 * scale, 1320 * scale, 1 * scale, 0, 60, "LEFT"], "horizontal"],
+            "scroller2": [pygame.Rect(1270 * scale, 830 * scale, 50 * scale, 10 * scale), [950 * scale, 1280 * scale, 1 * scale, 0, 60, "LEFT"], "horizontal"],
+            "scroller3": [pygame.Rect(790 * scale, 720 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 60, "UP"], "vertical"],
+            "scroller4": [pygame.Rect(720 * scale, 750 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 60, "UP"], "vertical"],
+            "scroller5": [pygame.Rect(650 * scale, 850 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 60, "UP"], "vertical"],
+            "scroller6": [pygame.Rect(580 * scale, 940 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 60, "UP"], "vertical"],
+            "scroller7": [pygame.Rect(220 * scale, 810 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 60, "RIGHT"], "horizontal"], 
+            "scroller8": [pygame.Rect(430 * scale, 860 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 60, "RIGHT"], "horizontal"], 
+            "scroller9": [pygame.Rect(350 * scale, 770 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 60, "RIGHT"], "horizontal"], 
+            "scroller10": [pygame.Rect(290 * scale, 925 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 60, "RIGHT"], "horizontal"], 
         },
-
-
-
     },
 }
 
@@ -642,6 +670,7 @@ active_screen = {
     "pause": False,
     "pause": False,
     "play": False,
+    "settings": False,
     "shop": False,
     "win": False,
 }
@@ -711,6 +740,37 @@ def enemy_find_player(enemy, player, platforms, moving_platforms, lava_platforms
             enemy = check_horizontal_landing(enemy, moving_lava_platforms[lava][0], "left")
     return enemy
 
+def enemy_ambush_player(enemy, player, platforms, moving_platforms, lava_platforms, moving_lava_platforms, ambush_number):
+    if ambush_number == 0:
+        attack = random.randint(1, 200)
+        if attack == 1:
+            ambush_number = 5 * 60
+    elif ambush_number > 0:
+        ambush_number -= 1
+        if enemy.x < player.x:
+            enemy.x += 7 * scale
+            # add jumping too
+            for platform in platforms:
+                enemy = check_horizontal_landing(enemy, platforms[platform], "right") # NOTE i lowk need to add this to their default state.
+            for platform in moving_platforms:
+                enemy = check_horizontal_landing(enemy, moving_platforms[platform][0], "right")
+            for lava in lava_platforms:
+                enemy = check_horizontal_landing(enemy, lava_platforms[lava], "right")
+            for lava in moving_lava_platforms:
+                enemy = check_horizontal_landing(enemy, moving_lava_platforms[lava][0], "right")
+        elif enemy.x > player.x:
+            enemy.x -= 7 * scale
+            for platform in platforms:
+                enemy = check_horizontal_landing(enemy, platforms[platform], "left")
+            for platform in moving_platforms:
+                enemy = check_horizontal_landing(enemy, moving_platforms[platform][0], "left")
+            for lava in lava_platforms:
+                enemy = check_horizontal_landing(enemy, lava_platforms[lava], "left")
+            for lava in moving_lava_platforms:
+                enemy = check_horizontal_landing(enemy, moving_lava_platforms[lava][0], "left")
+    return enemy, ambush_number
+
+
 def change_cheat_completion(button_clicked, completion_dict):
     if button_clicked == 5 or completion_dict[button_clicked + 1][0] == False:
         completion_dict[button_clicked][0] = not completion_dict[button_clicked][0]
@@ -744,6 +804,25 @@ while running:
                     pygame.quit()
                     sys.exit()
 
+    if active_screen["settings"]:
+        pygame.draw.rect(screen, colours["skyblue"], starting_screen_bg)
+        screen.blit(settings_title_text, (400 * scale, 100 * scale))
+        pygame.draw.rect(screen, colours["blue"], m_back_button)
+        screen.blit(back_text, (92 * scale, 67 * scale))
+
+        for event in pygame.event.get():
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == 1:
+                    mouse_x, mouse_y = pygame.mouse.get_pos()
+                    if mouse_x in range(m_back_button[0], m_back_button[0] + m_back_button[2]) and mouse_y in range(m_back_button[1], m_back_button[1] + m_back_button[3]):
+                        active_screen = change_screen("settings", "main", active_screen)
+            # Handling exiting the game
+            if event.type == pygame.QUIT:
+                running = False
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    pygame.quit()
+                    sys.exit()
 
 
 # Cheat Screen 
@@ -802,11 +881,13 @@ while running:
         pygame.draw.rect(screen, colours["skyblue"], starting_screen_bg)
         screen.blit(title_text, (500 * scale, 100 * scale))
         pygame.draw.rect(screen, colours["green"], play_button)
-        screen.blit(play_bt_text, (650 * scale, 425 * scale))
+        screen.blit(play_bt_text, (650 * scale, 375 * scale))
         pygame.draw.rect(screen, colours["gold_yellow"], shop_button)
-        screen.blit(shop_bt_text, (650 * scale, 575 * scale))
+        screen.blit(shop_bt_text, (650 * scale, 525 * scale))
+        pygame.draw.rect(screen, colours["green"], settings_button)
+        screen.blit(settings_bt_text, (650 * scale, 675 * scale))
         pygame.draw.rect(screen, colours["green"], cheat_button)
-        screen.blit(cheat_bt_text, (650 * scale, 725 * scale))
+        screen.blit(cheat_bt_text, (650 * scale, 825 * scale))
 
         for event in pygame.event.get():
             if event.type == pygame.MOUSEBUTTONDOWN:
@@ -816,6 +897,8 @@ while running:
                         active_screen = change_screen("main", "levels", active_screen)
                     if mouse_x in range(shop_button[0], shop_button[0] + shop_button[2]) and mouse_y in range(shop_button[1], shop_button[1] + shop_button[3]):
                         active_screen = change_screen("main", "shop", active_screen)
+                    if mouse_x in range(settings_button[0], settings_button[0] + settings_button[2]) and mouse_y in range(settings_button[1], settings_button[1] + settings_button[3]):
+                        active_screen = change_screen("main", "settings", active_screen)
                     if mouse_x in range(cheat_button[0], cheat_button[0] + cheat_button[2]) and mouse_y in range(cheat_button[1], cheat_button[1] + cheat_button[3]):
                         active_screen = change_screen("main", "cheat", active_screen)
 
@@ -1042,6 +1125,7 @@ while running:
             "enemy4": False,
             "enemy5": False,
             "enemy6": False,
+            "enemy7": False,
         }
 
 
@@ -1075,6 +1159,15 @@ while running:
                 if landed:
                     grounded[enemy] = True
 
+        for platform in scroller_platforms:
+            player, velocities["player"], landed = check_vertical_landing(player, scroller_platforms[platform][0], velocities["player"])
+            if landed:
+                grounded["player"] = True
+            for enemy in enemies:
+                enemies[enemy][0], velocities[enemy], landed = check_vertical_landing(enemies[enemy][0], scroller_platforms[platform][0], velocities[enemy])
+                if landed:
+                    grounded[enemy] = True    
+
         for platform in bouncy_platforms:
             if player.colliderect(bouncy_platforms[platform]):
                 velocities["player"] = 17 * scale
@@ -1083,6 +1176,7 @@ while running:
                 if enemies[enemy][0].colliderect(bouncy_platforms[platform]):
                     velocities[enemy] = 17 * scale
                     grounded[enemy] = False
+
 
         for lava in lava_platforms:
             for enemy in enemies:
@@ -1109,10 +1203,34 @@ while running:
             if player.x in range(int(enemies[enemy][1][0]), int(enemies[enemy][1][1])) and player.y in range(int(enemies[enemy][1][2]), int(enemies[enemy][1][3])):
                 if enemies[enemy][3] == "normal":
                     enemies[enemy][0] = enemy_find_player(enemies[enemy][0], player, platforms, moving_platforms, lava_platforms, moving_lava_platforms, 3 * scale)
-                if enemies[enemy][3] == "jumping":
+                elif enemies[enemy][3] == "jumping":
                     enemies[enemy][0] = enemy_find_player(enemies[enemy][0], player, platforms, moving_platforms, lava_platforms, moving_lava_platforms, 2.8 * scale)
-                if enemies[enemy][3] == "bosst1":
+                elif enemies[enemy][3] == "bosst1":
                     enemies[enemy][0] = enemy_find_player(enemies[enemy][0], player, platforms, moving_platforms, lava_platforms, moving_lava_platforms, 5 * scale)
+                elif enemies[enemy][3] == "ambush":
+                    """ 
+                    PROPOSAL FOR HOW THE AMBUSH SHOULD WORK:
+                    - The enemy checks if the player is within a given range.
+                    - If the player is within the range, a value will constantly be rerolled by random. (attack = random.randint(1, 1000) or something
+                    - If it's the correct number (maybe like 983 idk) then the enemy will start moving in that direction REALLY fast and JUMPING.
+                    - Behaviour lasts for 5 seconds (the rerolling is disabled during this) before it's off.
+                    """
+                    enemies[enemy][0], enemies[enemy][4] = enemy_ambush_player(enemies[enemy][0], player, platforms, moving_platforms, lava_platforms, moving_lava_platforms, enemies[enemy][4])
+                    if enemies[enemy][4] == 0:
+                        if enemies[enemy][2] == "left":
+                            if enemies[enemy][0].left <= enemies[enemy][1][0]:
+                                enemies[enemy][2] = "right"
+                            else:
+                                enemies[enemy][0].x -= 1 * scale
+                        if enemies[enemy][2] == "right":
+                            if enemies[enemy][0].right >= enemies[enemy][1][1]:
+                                enemies[enemy][2] = "left"
+                            else:
+                                enemies[enemy][0].x += 1 * scale
+                    elif enemies[enemy][4] > 0:
+                        if grounded[enemy]:
+                            velocities[enemy] += bot_jump_strength
+                            grounded[enemy]
             else:
                 if enemies[enemy][2] == "left":
                     if enemies[enemy][0].left <= enemies[enemy][1][0]:
@@ -1136,6 +1254,8 @@ while running:
                     if grounded[enemy]:
                         velocities[enemy] += bot_jump_strength
                         grounded[enemy] = False
+
+
 
             if player.colliderect(enemies[enemy][0]):
                 active_screen = change_screen("play", "death", active_screen)
@@ -1180,12 +1300,16 @@ while running:
                 player = check_horizontal_landing(player, platforms[platform], "left")
             for platform in moving_platforms:
                 player = check_horizontal_landing(player, moving_platforms[platform][0], "left")
+            for platform in scroller_platforms:
+                player = check_horizontal_landing(player, scroller_platforms[platform][0], "left")
         if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
             player.x += move_speed
             for platform in platforms:
                 player = check_horizontal_landing(player, platforms[platform], "right")
             for platform in moving_platforms:
                 player = check_horizontal_landing(player, moving_platforms[platform][0], "right")
+            for platform in scroller_platforms:
+                player = check_horizontal_landing(player, scroller_platforms[platform][0], "right")
 
         if player.colliderect(coin_hitbox):
             active_screen = change_screen("play", "win", active_screen)
