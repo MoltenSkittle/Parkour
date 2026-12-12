@@ -69,6 +69,62 @@ def hz_moving_platforms(platform, speed, min, max, direction):
         platform.right += speed
     return platform, direction
 
+# start, end, speed, seconds of cd before reset, ms left before reset (for middle tuple)
+def vt_scrolling_platforms(platform, min, max, speed, expressed_cooldown, constant_cooldown, direction, og_platform):
+    # direction matters a lot.
+    if direction == "UP":
+        if expressed_cooldown > 0:
+            expressed_cooldown -= 60
+        elif expressed_cooldown == 0 and platform.x == -983: # 983 is the magic number that makes everything work; it's used to set the platform outside the map
+            platform.bottom = max
+            platform.left = og_platform.left
+        elif platform.top <= min:
+            expressed_cooldown = constant_cooldown
+            platform.x = -983
+        elif min < platform.top < max:
+            platform.y -= speed
+
+    if direction == "DOWN":
+        if expressed_cooldown > 0:
+            expressed_cooldown -= 60
+        elif expressed_cooldown == 0 and platform.x == -983:
+            platform.top = min
+            platform.left = og_platform.left
+        elif platform.bottom >= max:
+            expressed_cooldown = constant_cooldown
+            platform.x = -983
+        elif min < platform.bottom < max:
+            platform.y += speed
+    return platform, expressed_cooldown
+
+def hz_scrolling_platforms(platform, min, max, speed, expressed_cooldown, constant_cooldown, direction, og_platform):
+    # direction matters a lot.
+    if direction == "LEFT":
+        if expressed_cooldown > 0:
+            expressed_cooldown -= 60
+        elif expressed_cooldown == 0 and platform.y == -983:
+            platform.right = max
+            platform.top = og_platform.top
+        elif platform.left <= min:
+            expressed_cooldown = constant_cooldown
+            platform.y = -983
+        elif min < platform.left < max:
+            platform.x -= speed
+
+    if direction == "RIGHT":
+        if expressed_cooldown > 0:
+            expressed_cooldown -= 60
+        elif expressed_cooldown == 0 and platform.y == -983:
+            platform.left = min
+            platform.top = og_platform.top
+        elif platform.right >= max:
+            expressed_cooldown = constant_cooldown
+            platform.y = -983
+        elif min < platform.right < max:
+            platform.x += speed
+    return platform, expressed_cooldown
+
+
 pygame.init()
 
 screen = pygame.display.set_mode((game_width, game_height))
@@ -152,7 +208,9 @@ title_text = title_font.render("ParkourPro", True, colours["black"])
 play_button = pygame.Rect(400 * scale, 400 * scale, 700 * scale, 100 * scale)
 main_bt_font = pygame.font.SysFont('calibri', int(55 * scale))
 play_bt_text = main_bt_font.render("Play", True, colours["black"])
-cheat_button = pygame.Rect(400 * scale, 550 * scale, 700 * scale, 100 * scale)
+shop_button = pygame.Rect(400 * scale, 550 * scale, 700 * scale, 100 * scale)
+shop_bt_text = main_bt_font.render("Shop", True, colours["black"])
+cheat_button = pygame.Rect(400 * scale, 700 * scale, 700 * scale, 100 * scale)
 cheat_bt_text = main_bt_font.render("Cheat", True, colours["black"])
 
 # Levels Screen
@@ -170,6 +228,9 @@ levels_box = {
     5: pygame.Rect(1000 * scale, 350 * scale, 175 * scale, 175 * scale),
 }
 
+# Shop Screen
+shop_title_text = title_font.render("ParkourPro Shop", True, colours["black"])
+
 # Cheat Screen
 cheat_title_text = title_font.render("Cheating Menu", True, colours["black"])
 cheat_game_completion = {
@@ -177,11 +238,13 @@ cheat_game_completion = {
     2: [False, pygame.Rect(200 * scale, 400 * scale, 200 * scale, 80 * scale)],
     3: [False, pygame.Rect(200 * scale, 500 * scale, 200 * scale, 80 * scale)],
     4: [False, pygame.Rect(200 * scale, 600 * scale, 200 * scale, 80 * scale)],
+    5: [False, pygame.Rect(200 * scale, 700 * scale, 200 * scale, 80 * scale)],
 }
 c_lvl1_completion_text = main_bt_font.render("LEVEL 1", True, colours["black"])
 c_lvl2_completion_text = main_bt_font.render("LEVEL 2", True, colours["black"])
 c_lvl3_completion_text = main_bt_font.render("LEVEL 3", True, colours["black"])
 c_lvl4_completion_text = main_bt_font.render("LEVEL 4", True, colours["black"])
+c_lvl5_completion_text = main_bt_font.render("LEVEL 5", True, colours["black"])
 c_completion_explain = lvlbox_font.render("Select what levels to gain access to.", True, colours["black"])
 c_save_button = pygame.Rect(600 * scale, 775 * scale, 300 * scale, 100 * scale)
 c_save_text = main_bt_font.render("Save", True, colours["black"])
@@ -238,6 +301,8 @@ levels_dict = {
         "powerups": {},
         "enemies": {},
         "og_enemies": {},
+        "scroller_platforms": {},
+        "og_scroller_platforms": {},
     },
     2: {
         "normal": {
@@ -310,6 +375,8 @@ levels_dict = {
         "powerups": {},
         "enemies": {},
         "og_enemies": {},
+        "scroller_platforms": {},
+        "og_scroller_platforms": {},
     },
     3: {
         "normal": {
@@ -422,6 +489,8 @@ levels_dict = {
         "powerups": {},
         "enemies": {},
         "og_enemies": {},
+        "scroller_platforms": {},
+        "og_scroller_platforms": {},
     },
     4: {
         "normal": {
@@ -507,7 +576,55 @@ levels_dict = {
             "enemy5": [pygame.Rect(1050 * scale, 365 * scale, 25 * scale, 25 * scale), (710 * scale, 1350 * scale, 270 * scale, 390 * scale), "right", "jumping"],
             "enemy6": [pygame.Rect(1084 * scale, 230 * scale, 30 * scale, 30 * scale), (775 * scale, 1400 * scale, 50 * scale, 260 * scale), "right", "bosst1"],
         },
-    }
+    },
+    5: {
+        "normal": {
+            "wallleft": pygame.Rect(0 * scale, 0 * scale, 50 * scale, 1000 * scale),
+            "wallright": pygame.Rect(1450 * scale, 0 * scale, 50 * scale, 1000 * scale),
+            "platform1": pygame.Rect(1300 * scale, 950 * scale, 150 * scale, 50 * scale),
+        },
+        "bouncy": {
+
+        },
+        "moving": {
+
+        },
+        "moving_lava": {
+
+        },
+        "lava": {
+
+        },
+        "og": {
+
+        },
+        "player": pygame.Rect(1325 * scale, 875 * scale, 25 * scale, 25 * scale),
+        "og_player": pygame.Rect(1325 * scale, 875 * scale, 25 * scale, 25 * scale),
+        "coin_hitbox": pygame.Rect(1415 * scale, 100 * scale, 20 * scale, 20 * scale),
+        "coin_graphic": (1425 * scale, 110 * scale),
+        "powerups": {
+
+        },
+        "enemies": {
+
+        },
+        "og_enemies": {
+
+        },
+
+        # start, end, velocity, expressed cooldown, constant cooldown in ms, direction (for middle tuple)
+        "scroller_platforms": { # BUG not moving. Could be many things.
+            "scroller1": [pygame.Rect(300 * scale, 689 * scale, 40 * scale, 10 * scale), [300 * scale, 700 * scale, 2 * scale, 0, 3000, "UP"], "vertical"],
+            "scroller2": [pygame.Rect(500 * scale, 800 * scale, 40 * scale, 10 * scale), [300 * scale, 700 * scale, 2 * scale, 0, 3000, "RIGHT"], "horizontal"],
+        },
+        "og_scroller_platforms": {
+            "scroller1": [pygame.Rect(300 * scale, 689 * scale, 40 * scale, 10 * scale), [300 * scale, 700 * scale, 2 * scale, 0, 3000, "UP"], "horizontal"],
+            "scroller2": [pygame.Rect(500 * scale, 800 * scale, 40 * scale, 10 * scale), [300 * scale, 700 * scale, 2 * scale, 0, 3000, "RIGHT"], "horizontal"],
+        },
+
+
+
+    },
 }
 
 # Game Screen Ends Here
@@ -525,6 +642,7 @@ active_screen = {
     "pause": False,
     "pause": False,
     "play": False,
+    "shop": False,
     "win": False,
 }
 
@@ -559,7 +677,7 @@ def reset_level(active_level, levels_dict, og_platforms, moving_platforms, movin
     blocked_right = False
     for velocity in velocities:
         velocities[velocity] = 0
-    for i in range(1, 5):
+    for i in range(1, 6):
         if active_level[i]:
             levels_dict[i]["player"] = levels_dict[i]["og_player"].copy()
             levels_dict[i]["enemies"] = copy.deepcopy(levels_dict[i]["og_enemies"])
@@ -594,7 +712,7 @@ def enemy_find_player(enemy, player, platforms, moving_platforms, lava_platforms
     return enemy
 
 def change_cheat_completion(button_clicked, completion_dict):
-    if button_clicked == 4 or completion_dict[button_clicked + 1][0] == False:
+    if button_clicked == 5 or completion_dict[button_clicked + 1][0] == False:
         completion_dict[button_clicked][0] = not completion_dict[button_clicked][0]
         if completion_dict[button_clicked][0]:
             for i in range(1, button_clicked):
@@ -604,6 +722,29 @@ def change_cheat_completion(button_clicked, completion_dict):
 # Game Loop
 running = True
 while running:
+
+# Shop Screen
+    if active_screen["shop"]:
+        pygame.draw.rect(screen, colours["skyblue"], starting_screen_bg)
+        screen.blit(shop_title_text, (400 * scale, 100 * scale))
+        pygame.draw.rect(screen, colours["blue"], m_back_button)
+        screen.blit(back_text, (92 * scale, 67 * scale))
+
+        for event in pygame.event.get():
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == 1:
+                    mouse_x, mouse_y = pygame.mouse.get_pos()
+                    if mouse_x in range(m_back_button[0], m_back_button[0] + m_back_button[2]) and mouse_y in range(m_back_button[1], m_back_button[1] + m_back_button[3]):
+                        active_screen = change_screen("shop", "main", active_screen)
+            # Handling exiting the game
+            if event.type == pygame.QUIT:
+                running = False
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    pygame.quit()
+                    sys.exit()
+
+
 
 # Cheat Screen 
     if active_screen["cheat"]:
@@ -622,6 +763,7 @@ while running:
         screen.blit(c_lvl2_completion_text, (220 * scale, 410 * scale))
         screen.blit(c_lvl3_completion_text, (220 * scale, 510 * scale))
         screen.blit(c_lvl4_completion_text, (220 * scale, 610 * scale))
+        screen.blit(c_lvl5_completion_text, (220 * scale, 710 * scale))
         screen.blit(c_completion_explain, (200 * scale, 270 * scale))
 
         pygame.draw.rect(screen, colours["green"], c_save_button)
@@ -635,14 +777,14 @@ while running:
                         active_screen = change_screen("cheat", "main", active_screen)
                     if mouse_x in range(c_save_button[0], c_save_button[0] + c_save_button[2]) and mouse_y in range(c_save_button[1], c_save_button[1] + c_save_button[3]):
                         game_completion[1] = "INCOMPLETE"
-                        for i in range(2, 5):
+                        for i in range(2, 6):
                             game_completion[i] = "LOCKED"
-                        for i in range(2, 5):
+                        for i in range(2, 6):
                             if cheat_game_completion[i][0]:
                                 game_completion[i - 1] = "COMPLETE"
                                 game_completion[i] = "INCOMPLETE"
                         active_screen = change_screen("cheat", "main", active_screen)
-                    for i in range(2, 5):
+                    for i in range(2, 6):
                         if mouse_x in range(cheat_game_completion[i][1][0], cheat_game_completion[i][1][0] + cheat_game_completion[i][1][2]) and mouse_y in range(cheat_game_completion[i][1][1], cheat_game_completion[i][1][1] + cheat_game_completion[i][1][3]):
                             cheat_game_completion = change_cheat_completion(i, cheat_game_completion)
 
@@ -661,8 +803,10 @@ while running:
         screen.blit(title_text, (500 * scale, 100 * scale))
         pygame.draw.rect(screen, colours["green"], play_button)
         screen.blit(play_bt_text, (650 * scale, 425 * scale))
+        pygame.draw.rect(screen, colours["gold_yellow"], shop_button)
+        screen.blit(shop_bt_text, (650 * scale, 575 * scale))
         pygame.draw.rect(screen, colours["green"], cheat_button)
-        screen.blit(cheat_bt_text, (650 * scale, 575 * scale))
+        screen.blit(cheat_bt_text, (650 * scale, 725 * scale))
 
         for event in pygame.event.get():
             if event.type == pygame.MOUSEBUTTONDOWN:
@@ -670,6 +814,8 @@ while running:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
                     if mouse_x in range(play_button[0], play_button[0] + play_button[2]) and mouse_y in range(play_button[1], play_button[1] + play_button[3]):
                         active_screen = change_screen("main", "levels", active_screen)
+                    if mouse_x in range(shop_button[0], shop_button[0] + shop_button[2]) and mouse_y in range(shop_button[1], shop_button[1] + shop_button[3]):
+                        active_screen = change_screen("main", "shop", active_screen)
                     if mouse_x in range(cheat_button[0], cheat_button[0] + cheat_button[2]) and mouse_y in range(cheat_button[1], cheat_button[1] + cheat_button[3]):
                         active_screen = change_screen("main", "cheat", active_screen)
 
@@ -712,7 +858,7 @@ while running:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
                     if mouse_x in range(m_back_button[0], m_back_button[0] + m_back_button[2]) and mouse_y in range(m_back_button[1], m_back_button[1] + m_back_button[3]):
                         active_screen = change_screen("levels", "main", active_screen)
-                    for i in range(1, 5):
+                    for i in range(1, 6):
                         if mouse_x in range(levels_box[i][0], levels_box[i][0] + levels_box[i][2]) and mouse_y in range(levels_box[i][1], levels_box[i][1] + levels_box[i][3]) and game_completion[i] != "LOCKED":
                             for level in active_level:
                                 active_level[level] = False
@@ -772,25 +918,24 @@ while running:
     if active_screen["win"]:
         time_font = pygame.font.SysFont('calibri', int(25 * scale))
         time_text = time_font.render(f"Beaten in {elapsed_time:.2f} seconds", True, colours["black"])
-        for i in range(1, 5):
+        for i in range(1, 6):
             if active_level[i]:
                 game_completion[i] = "COMPLETE"
                 game_completion[i + 1] = "INCOMPLETE"
                 pygame.draw.circle(screen, colours["screen_colour"], levels_dict[i]["coin_graphic"], 10 * scale)
-        game_completion[5] = "LOCKED"
         pygame.draw.rect(screen, colours["player_colour"], player)
         # Using death screen features just for convenience. May change later.
         pygame.draw.rect(screen, colours["death_screen_colour"], death_screen)
         screen.blit(w_main_text, (600 * scale, 275 * scale))
         screen.blit(time_text, (600 * scale, 375 * scale))
-        if game_completion[4] != "COMPLETE":
+        if game_completion[5] != "COMPLETE":
             pygame.draw.rect(screen, colours["royal_blue"], w_playagain_button)
             screen.blit(w_playagain_text, (325 * scale, 675 * scale))
             pygame.draw.rect(screen, colours["red"], w_quit_button)
             screen.blit(w_quit_text, (693.3 * scale, 675 * scale))
             pygame.draw.rect(screen, colours["green"], w_nextlevel_button)
             screen.blit(w_nextlevel_text, (991.7 * scale, 675 * scale))
-        elif game_completion[4] == "COMPLETE":
+        elif game_completion[5] == "COMPLETE":
             pygame.draw.rect(screen, colours["royal_blue"], d_playagain_button)
             screen.blit(d_playagain_text, (375 * scale, 670 * scale))
             pygame.draw.rect(screen, colours["red"], d_quit_button)
@@ -869,7 +1014,7 @@ while running:
     if active_screen["play"]:
         screen.fill(colours["screen_colour"]) # background
 
-        for i in range(1, 5):
+        for i in range(1, 6):
             if active_level[i]:
                 platforms = levels_dict[i]["normal"]
                 bouncy_platforms = levels_dict[i]["bouncy"]
@@ -883,6 +1028,8 @@ while running:
                 powerups = levels_dict[i]["powerups"]
                 enemies = levels_dict[i]["enemies"]
                 og_enemies = levels_dict[i]["og_enemies"]
+                scroller_platforms = levels_dict[i]["scroller_platforms"]
+                og_scroller_platforms = levels_dict[i]["og_scroller_platforms"]
 
         player.y -= velocities["player"]
         for enemy in enemies:
@@ -1076,6 +1223,14 @@ while running:
             
             if moving_lava_platforms[platform][1][4] == "vertical":
                 moving_lava_platforms[platform][0], moving_lava_platforms[platform][1][3] = vt_moving_platforms(moving_lava_platforms[platform][0], moving_lava_platforms[platform][1][0], moving_lava_platforms[platform][1][1], moving_lava_platforms[platform][1][2], moving_lava_platforms[platform][1][3])
+
+        for platform in scroller_platforms:
+            pygame.draw.rect(screen, colours["wall_colour"], scroller_platforms[platform][0])
+
+            if scroller_platforms[platform][2] == "vertical":
+                scroller_platforms[platform][0], scroller_platforms[platform][1][3]= vt_scrolling_platforms(scroller_platforms[platform][0], scroller_platforms[platform][1][0], scroller_platforms[platform][1][1], scroller_platforms[platform][1][2], scroller_platforms[platform][1][3], scroller_platforms[platform][1][4], scroller_platforms[platform][1][5], og_scroller_platforms[platform][0])
+            elif scroller_platforms[platform][2] == "horizontal":
+                scroller_platforms[platform][0], scroller_platforms[platform][1][3]= hz_scrolling_platforms(scroller_platforms[platform][0], scroller_platforms[platform][1][0], scroller_platforms[platform][1][1], scroller_platforms[platform][1][2], scroller_platforms[platform][1][3], scroller_platforms[platform][1][4], scroller_platforms[platform][1][5], og_scroller_platforms[platform][0])
             
         pygame.draw.rect(screen, colours["player_colour"], player)
         pygame.draw.circle(screen, colours["gold_yellow"], coin_graphic, 10 * scale)
