@@ -74,7 +74,7 @@ def vt_scrolling_platforms(platform, min, max, speed, expressed_cooldown, consta
     # direction matters a lot.
     if direction == "UP":
         if expressed_cooldown > 0:
-            expressed_cooldown -= 60
+            expressed_cooldown -= 1
         elif expressed_cooldown == 0 and platform.x == -983: # 983 is the magic number that makes everything work; it's used to set the platform outside the map
             platform.bottom = max
             platform.left = og_platform.left
@@ -86,7 +86,7 @@ def vt_scrolling_platforms(platform, min, max, speed, expressed_cooldown, consta
 
     if direction == "DOWN":
         if expressed_cooldown > 0:
-            expressed_cooldown -= 60
+            expressed_cooldown -= 1
         elif expressed_cooldown == 0 and platform.x == -983:
             platform.top = min
             platform.left = og_platform.left
@@ -101,7 +101,7 @@ def hz_scrolling_platforms(platform, min, max, speed, expressed_cooldown, consta
     # direction matters a lot.
     if direction == "LEFT":
         if expressed_cooldown > 0:
-            expressed_cooldown -= 60
+            expressed_cooldown -= 1
         elif expressed_cooldown == 0 and platform.y == -983:
             platform.right = max
             platform.top = og_platform.top
@@ -113,7 +113,7 @@ def hz_scrolling_platforms(platform, min, max, speed, expressed_cooldown, consta
 
     if direction == "RIGHT":
         if expressed_cooldown > 0:
-            expressed_cooldown -= 60
+            expressed_cooldown -= 1
         elif expressed_cooldown == 0 and platform.y == -983:
             platform.left = min
             platform.top = og_platform.top
@@ -167,8 +167,7 @@ w_playagain_text = w_button_font.render("Play Again", True, colours["black"])
 w_quit_text = w_button_font.render("Quit", True, colours["black"])
 w_nextlevel_text = w_button_font.render("Next Level", True, colours["black"])
 w_note_font = pygame.font.SysFont('calibri', int(25 * scale))
-w_lvl3_text1 = w_note_font.render("Level 5 hasn't been added yet.", True, colours["black"])
-w_lvl3_text2 = w_note_font.render("You can always beat the game again!", True, colours["black"])
+w_lvl5_text = w_note_font.render("You beat the game!", True, colours["black"])
 
 # Pause Text
 p_main_text = p_main_font.render("Game Paused", True, colours["black"])
@@ -186,6 +185,10 @@ velocities = {
     "enemy5": 0,
     "enemy6": 0,
     "enemy7": 0,
+    "enemy8": 0,
+    "enemy9": 0,
+    "enemy10": 0,
+    "enemy11": 0,
 }
 
 gravity = 1 * scale
@@ -309,6 +312,7 @@ levels_dict = {
         "enemies": {},
         "og_enemies": {},
         "scroller_platforms": {},
+        "lava_scroller_platforms": {},
         "og_scroller_platforms": {},
     },
     2: {
@@ -383,6 +387,7 @@ levels_dict = {
         "enemies": {},
         "og_enemies": {},
         "scroller_platforms": {},
+        "lava_scroller_platforms": {},
         "og_scroller_platforms": {},
     },
     3: {
@@ -497,6 +502,7 @@ levels_dict = {
         "enemies": {},
         "og_enemies": {},
         "scroller_platforms": {},
+        "lava_scroller_platforms": {},
         "og_scroller_platforms": {},
     },
     4: {
@@ -583,9 +589,13 @@ levels_dict = {
             "enemy5": [pygame.Rect(1050 * scale, 365 * scale, 25 * scale, 25 * scale), (710 * scale, 1350 * scale, 270 * scale, 390 * scale), "right", "jumping"],
             "enemy6": [pygame.Rect(1084 * scale, 230 * scale, 30 * scale, 30 * scale), (775 * scale, 1400 * scale, 50 * scale, 260 * scale), "right", "bosst1"],
         },
+        "scroller_platforms": {},
+        "lava_scroller_platforms": {},
+        "og_scroller_platforms": {},
     },
     5: {
         "normal": {
+            "roof": pygame.Rect(0 * scale, 0 * scale, 1500 * scale, 50 * scale),
             "wallleft": pygame.Rect(0 * scale, 0 * scale, 50 * scale, 1000 * scale),
             "wallright": pygame.Rect(1450 * scale, 0 * scale, 50 * scale, 1000 * scale),
             "platform1": pygame.Rect(1300 * scale, 950 * scale, 150 * scale, 50 * scale),
@@ -593,64 +603,134 @@ levels_dict = {
             "platform3": pygame.Rect(870 * scale, 800 * scale, 50 * scale, 10 * scale),
             "platform4": pygame.Rect(500 * scale, 760 * scale, 50 * scale, 10 * scale),
             "platform5": pygame.Rect(100 * scale, 925 * scale, 100 * scale, 10 * scale),
-            "platform6": pygame.Rect(50 * scale, 450 * scale, 1350 * scale, 10 * scale),
-            "platform7": pygame.Rect(250 * scale, 520 * scale, 100 * scale, 132 * scale),
+            "platform6": pygame.Rect(50 * scale, 450 * scale, 650 * scale, 10 * scale),
+            "platform7": pygame.Rect(250 * scale, 520 * scale, 60 * scale, 132 * scale),
+            "platform8": pygame.Rect(580 * scale, 520 * scale, 60 * scale, 132 * scale),
+            "platform9": pygame.Rect(370 * scale, 620 * scale, 20 * scale, 5 * scale),
+            "platform10": pygame.Rect(490 * scale, 620 * scale, 20 * scale, 5 * scale),
+            "platform11": pygame.Rect(560 * scale, 570 * scale, 20 * scale, 5 * scale),
+            "platform12": pygame.Rect(100 * scale, 250 * scale, 1350 * scale, 10 * scale),
+            "platform13": pygame.Rect(1325 * scale, 440 * scale, 75 * scale, 12 * scale),
+            "platform14": pygame.Rect(150 * scale, 100 * scale, 50 * scale, 150 * scale),
+            "platform15": pygame.Rect(240 * scale, 170 * scale, 20 * scale, 5 * scale),
+            "platform16": pygame.Rect(290 * scale, 150 * scale, 20 * scale, 5 * scale),
+            "platform17": pygame.Rect(350 * scale, 140 * scale, 20 * scale, 5 * scale),
+            "platform18": pygame.Rect(420 * scale, 170 * scale, 20 * scale, 5 * scale),
+            "platform19": pygame.Rect(480 * scale, 160 * scale, 20 * scale, 5 * scale),
+            "platform20": pygame.Rect(550 * scale, 100 * scale, 50 * scale, 150 * scale),
+            "platform21": pygame.Rect(750 * scale, 100 * scale, 40 * scale, 10 * scale),
+            "platform22": pygame.Rect(940 * scale, 100 * scale, 40 * scale, 10 * scale),
+            "platform23": pygame.Rect(1130 * scale, 100 * scale, 40 * scale, 10 * scale),
 
         },
         "bouncy": {
             "platform1": pygame.Rect(200 * scale, 640 * scale, 50 * scale, 12 * scale),
+            "platform2": pygame.Rect(145 * scale, 100 * scale, 5 * scale, 150 * scale),
         },
         "moving": {
             "platform1": [pygame.Rect(50 * scale, 925 * scale, 50 * scale, 10 * scale), [2 * scale, 635 * scale, 935 * scale, "up", "vertical"]],
+            "platform2": [pygame.Rect(1400 * scale, 660 * scale, 50 * scale, 10 * scale), [2 * scale, 440 * scale, 625 * scale, "up", "vertical"]],
+            "platform3": [pygame.Rect(50 * scale, 250 * scale, 50 * scale, 10 * scale), [2 * scale, 240 * scale, 450 * scale, "up", "vertical"]],
         },
         "moving_lava": {
-
         },
         "lava": {
             "lava1": pygame.Rect(50 * scale, 975 * scale, 1950 * scale, 25 * scale),
+            "lava2": pygame.Rect(310 * scale, 640 * scale, 270 * scale, 12 * scale),
+            "lava3": pygame.Rect(440 * scale, 460 * scale, 10 * scale, 50 * scale), # 460, 640, 
+            "lava4": pygame.Rect(440 * scale, 605 * scale, 10 * scale, 46 * scale),
+            "lava5": pygame.Rect(700 * scale, 450 * scale, 700 * scale, 10 * scale),
         },
         "og": {
             "platform1": [pygame.Rect(50 * scale, 925 * scale, 50 * scale, 10 * scale), [2 * scale, 635 * scale, 935 * scale, "up", "vertical"]],
+            "platform2": [pygame.Rect(1400 * scale, 660 * scale, 50 * scale, 10 * scale), [2 * scale, 440 * scale, 660 * scale, "up", "vertical"]],
+            "platform3": [pygame.Rect(50 * scale, 250 * scale, 50 * scale, 10 * scale), [2 * scale, 240 * scale, 450 * scale, "up", "vertical"]],
         },
-        "player": pygame.Rect(1325 * scale, 875 * scale, 25 * scale, 25 * scale),
-        "og_player": pygame.Rect(1325 * scale, 875 * scale, 25 * scale, 25 * scale),
+        "player": pygame.Rect(120 * scale, 125 * scale, 25 * scale, 25 * scale),
+        "og_player": pygame.Rect(120 * scale, 125 * scale, 25 * scale, 25 * scale),
         "coin_hitbox": pygame.Rect(1415 * scale, 100 * scale, 20 * scale, 20 * scale),
         "coin_graphic": (1425 * scale, 110 * scale),
         "powerups": {
-
+            "powerup1": [pygame.Rect(565 * scale, 70 * scale, 20 * scale, 20 * scale), "jumpboost"],
+            "powerup2": [pygame.Rect(760 * scale, 70 * scale, 20 * scale, 20 * scale), "jumpboost"],
+            "powerup3": [pygame.Rect(950 * scale, 70 * scale, 20 * scale, 20 * scale), "jumpboost"],
+            "powerup4": [pygame.Rect(1140 * scale, 70 * scale, 20 * scale, 20 * scale), "jumpboost"],
         },
         "enemies": {
-            "enemy7": [pygame.Rect(350 * scale, 625 * scale, 25 * scale, 25 * scale), (350 * scale, 950 * scale, 460 * scale, 650 * scale), "right", "ambush", 0],
+            "enemy7": [pygame.Rect(640 * scale, 625 * scale, 25 * scale, 25 * scale), (640 * scale, 1400 * scale, 460 * scale, 650 * scale), "right", "ambush", 0],
+            "enemy8": [pygame.Rect(200 * scale, 225 * scale, 25 * scale, 25 * scale), (200 * scale, 375 * scale, 171 * scale, 250 * scale), "right", "normal"],
+            "enemy9": [pygame.Rect(320 * scale, 225 * scale, 25 * scale, 25 * scale), (287.5 * scale, 462.5 * scale, 171 * scale, 250 * scale), "right", "normal"],
+            "enemy10": [pygame.Rect(440 * scale, 225 * scale, 25 * scale, 25 * scale), (375 * scale, 550 * scale, 171 * scale, 250 * scale), "right", "normal"],
+            "enemy11": [pygame.Rect(625 * scale, 210 * scale, 40 * scale, 40 * scale), (600 * scale, 1450 * scale, 101 * scale, 250 * scale), "right", "bosst2"],
         },
         "og_enemies": {
-            "enemy7": [pygame.Rect(350 * scale, 625 * scale, 25 * scale, 25 * scale), (350 * scale, 950 * scale, 460 * scale, 650 * scale), "right", "ambush", 0],
+            "enemy7": [pygame.Rect(640 * scale, 625 * scale, 25 * scale, 25 * scale), (640 * scale, 1400 * scale, 460 * scale, 650 * scale), "right", "ambush", 0],
+            "enemy8": [pygame.Rect(200 * scale, 225 * scale, 25 * scale, 25 * scale), (200 * scale, 375 * scale, 171 * scale, 250 * scale), "right", "normal"],
+            "enemy9": [pygame.Rect(320 * scale, 225 * scale, 25 * scale, 25 * scale), (287.5 * scale, 462.5 * scale, 171 * scale, 250 * scale), "right", "normal"],
+            "enemy10": [pygame.Rect(440 * scale, 225 * scale, 25 * scale, 25 * scale), (375 * scale, 550 * scale, 171 * scale, 250 * scale), "right", "normal"],
+            "enemy11": [pygame.Rect(625 * scale, 210 * scale, 40 * scale, 40 * scale), (600 * scale, 1450 * scale, 101 * scale, 250 * scale), "right", "bosst2"],
         },
 
         # start, end, velocity, expressed cooldown, constant cooldown in ms, direction (for middle tuple)
         "scroller_platforms": { # BUG not moving. Could be many things.
-            "scroller1": [pygame.Rect(1210 * scale, 880 * scale, 50 * scale, 10 * scale), [990 * scale, 1320 * scale, 1 * scale, 0, 60, "LEFT"], "horizontal"],
-            "scroller2": [pygame.Rect(1270 * scale, 830 * scale, 50 * scale, 10 * scale), [950 * scale, 1280 * scale, 1 * scale, 0, 60, "LEFT"], "horizontal"],
-            "scroller3": [pygame.Rect(790 * scale, 720 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 60, "UP"], "vertical"],
-            "scroller4": [pygame.Rect(720 * scale, 780 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 60, "UP"], "vertical"],
-            "scroller5": [pygame.Rect(650 * scale, 850 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 60, "UP"], "vertical"],
-            "scroller6": [pygame.Rect(580 * scale, 940 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 60, "UP"], "vertical"],
-            "scroller7": [pygame.Rect(220 * scale, 810 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 60, "RIGHT"], "horizontal"], 
-            "scroller8": [pygame.Rect(430 * scale, 860 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 60, "RIGHT"], "horizontal"], 
-            "scroller9": [pygame.Rect(350 * scale, 770 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 60, "RIGHT"], "horizontal"], 
-            "scroller10": [pygame.Rect(290 * scale, 925 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 60, "RIGHT"], "horizontal"], 
+            "scroller1": [pygame.Rect(1210 * scale, 880 * scale, 50 * scale, 10 * scale), [990 * scale, 1320 * scale, 1 * scale, 0, 0, "LEFT"], "horizontal"],
+            "scroller2": [pygame.Rect(1270 * scale, 830 * scale, 50 * scale, 10 * scale), [950 * scale, 1280 * scale, 1 * scale, 0, 0, "LEFT"], "horizontal"],
+            "scroller3": [pygame.Rect(790 * scale, 720 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 0, "UP"], "vertical"],
+            "scroller4": [pygame.Rect(720 * scale, 780 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 0, "UP"], "vertical"],
+            "scroller5": [pygame.Rect(650 * scale, 850 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 0, "UP"], "vertical"],
+            "scroller6": [pygame.Rect(580 * scale, 940 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 0, "UP"], "vertical"],
+            "scroller7": [pygame.Rect(220 * scale, 810 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
+            "scroller8": [pygame.Rect(430 * scale, 860 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
+            "scroller9": [pygame.Rect(350 * scale, 770 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
+            "scroller10": [pygame.Rect(290 * scale, 925 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
+            "scroller11": [pygame.Rect(750 * scale, 400 * scale, 50 * scale, 10 * scale), [700 * scale, 1325 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
+            "scroller12": [pygame.Rect(1150 * scale, 350 * scale, 50 * scale, 10 * scale), [700 * scale, 1325 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
+            "scroller13": [pygame.Rect(860 * scale, 335 * scale, 50 * scale, 10 * scale), [700 * scale, 1325 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
+            "scroller14": [pygame.Rect(1240 * scale, 375 * scale, 50 * scale, 10 * scale), [700 * scale, 1325 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
+            "scroller15": [pygame.Rect(1010 * scale, 350 * scale, 50 * scale, 10 * scale), [700 * scale, 1325 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
+            "scroller16": [pygame.Rect(925 * scale, 400 * scale, 50 * scale, 10 * scale), [700 * scale, 1325 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"],  
             # continue making this section.
         },
+        "lava_scroller_platforms": {
+            "scroller17": [pygame.Rect(580 * scale, 260 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 30, "DOWN"], "vertical"],
+            "scroller18": [pygame.Rect(520 * scale, 300 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 30, "DOWN"], "vertical"],
+            "scroller19": [pygame.Rect(460 * scale, 400 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 30, "DOWN"], "vertical"],
+            "scroller20": [pygame.Rect(400 * scale, 280 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 30, "DOWN"], "vertical"],
+            "scroller21": [pygame.Rect(340 * scale, 360 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 30, "DOWN"], "vertical"],
+            "scroller18": [pygame.Rect(520 * scale, 300 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 30, "DOWN"], "vertical"],
+            "scroller19": [pygame.Rect(460 * scale, 400 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 30, "DOWN"], "vertical"],
+            "scroller20": [pygame.Rect(400 * scale, 280 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 30, "DOWN"], "vertical"],
+            "scroller21": [pygame.Rect(340 * scale, 360 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 30, "DOWN"], "vertical"],
+            "scroller22": [pygame.Rect(280 * scale, 300 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 30, "DOWN"], "vertical"],
+            "scroller23": [pygame.Rect(220 * scale, 450 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 30, "DOWN"], "vertical"],
+            "scroller24": [pygame.Rect(160 * scale, 260 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 30, "DOWN"], "vertical"],
+        },
         "og_scroller_platforms": {
-            "scroller1": [pygame.Rect(1210 * scale, 880 * scale, 50 * scale, 10 * scale), [990 * scale, 1320 * scale, 1 * scale, 0, 60, "LEFT"], "horizontal"],
-            "scroller2": [pygame.Rect(1270 * scale, 830 * scale, 50 * scale, 10 * scale), [950 * scale, 1280 * scale, 1 * scale, 0, 60, "LEFT"], "horizontal"],
-            "scroller3": [pygame.Rect(790 * scale, 720 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 60, "UP"], "vertical"],
-            "scroller4": [pygame.Rect(720 * scale, 750 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 60, "UP"], "vertical"],
-            "scroller5": [pygame.Rect(650 * scale, 850 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 60, "UP"], "vertical"],
-            "scroller6": [pygame.Rect(580 * scale, 940 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 60, "UP"], "vertical"],
-            "scroller7": [pygame.Rect(220 * scale, 810 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 60, "RIGHT"], "horizontal"], 
-            "scroller8": [pygame.Rect(430 * scale, 860 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 60, "RIGHT"], "horizontal"], 
-            "scroller9": [pygame.Rect(350 * scale, 770 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 60, "RIGHT"], "horizontal"], 
-            "scroller10": [pygame.Rect(290 * scale, 925 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 60, "RIGHT"], "horizontal"], 
+            "scroller1": [pygame.Rect(1210 * scale, 880 * scale, 50 * scale, 10 * scale), [990 * scale, 1320 * scale, 1 * scale, 0, 0, "LEFT"], "horizontal"],
+            "scroller2": [pygame.Rect(1270 * scale, 830 * scale, 50 * scale, 10 * scale), [950 * scale, 1280 * scale, 1 * scale, 0, 0, "LEFT"], "horizontal"],
+            "scroller3": [pygame.Rect(790 * scale, 720 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 0, "UP"], "vertical"],
+            "scroller4": [pygame.Rect(720 * scale, 750 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 0, "UP"], "vertical"],
+            "scroller5": [pygame.Rect(650 * scale, 850 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 0, "UP"], "vertical"],
+            "scroller6": [pygame.Rect(580 * scale, 940 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 0, "UP"], "vertical"],
+            "scroller7": [pygame.Rect(220 * scale, 810 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
+            "scroller8": [pygame.Rect(430 * scale, 860 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
+            "scroller9": [pygame.Rect(350 * scale, 770 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
+            "scroller10": [pygame.Rect(290 * scale, 925 * scale, 50 * scale, 10 * scale), [200 * scale, 500 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
+            "scroller11": [pygame.Rect(750 * scale, 400 * scale, 50 * scale, 10 * scale), [700 * scale, 1325 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
+            "scroller12": [pygame.Rect(1150 * scale, 350 * scale, 50 * scale, 10 * scale), [700 * scale, 1325 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
+            "scroller13": [pygame.Rect(860 * scale, 335 * scale, 50 * scale, 10 * scale), [700 * scale, 1325 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
+            "scroller14": [pygame.Rect(1240 * scale, 375 * scale, 50 * scale, 10 * scale), [700 * scale, 1325 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
+            "scroller15": [pygame.Rect(1010 * scale, 350 * scale, 50 * scale, 10 * scale), [700 * scale, 1325 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
+            "scroller16": [pygame.Rect(925 * scale, 400 * scale, 50 * scale, 10 * scale), [700 * scale, 1325 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"],   
+            "scroller17": [pygame.Rect(580 * scale, 260 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 0, "DOWN"], "vertical"],
+            "scroller18": [pygame.Rect(520 * scale, 300 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 60, "DOWN"], "vertical"],
+            "scroller19": [pygame.Rect(460 * scale, 400 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 60, "DOWN"], "vertical"],
+            "scroller20": [pygame.Rect(400 * scale, 280 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 60, "DOWN"], "vertical"],
+            "scroller21": [pygame.Rect(340 * scale, 360 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 60, "DOWN"], "vertical"],
+            "scroller22": [pygame.Rect(280 * scale, 300 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 60, "DOWN"], "vertical"],
+            "scroller23": [pygame.Rect(220 * scale, 450 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 60, "DOWN"], "vertical"],
+            "scroller24": [pygame.Rect(160 * scale, 260 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 60, "DOWN"], "vertical"],
+            # continue making this section.
         },
     },
 }
@@ -701,7 +781,7 @@ def identify_level(active_level):
         if active_level[level]:
             return level
 
-def reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms):
+def reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms):
     blocked_left = False
     blocked_right = False
     for velocity in velocities:
@@ -713,9 +793,14 @@ def reset_level(active_level, levels_dict, og_platforms, moving_platforms, movin
     for platform in og_platforms:
         if platform in moving_platforms:
             moving_platforms[platform][0] = og_platforms[platform][0].copy()
-        if platform in moving_lava_platforms:
+        elif platform in moving_lava_platforms:
             moving_lava_platforms[platform][0] = og_platforms[platform][0].copy()
-    return blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms
+    for platform in og_scroller_platforms:
+        if platform in scroller_platforms:
+            scroller_platforms[platform][0] = og_scroller_platforms[platform][0].copy()
+        elif platform in lava_scroller_platforms:
+            lava_scroller_platforms[platform][0] = og_scroller_platforms[platform][0].copy()
+    return blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms
 
 def enemy_find_player(enemy, player, platforms, moving_platforms, lava_platforms, moving_lava_platforms, aggro_speed):
     if enemy.x < player.x:
@@ -742,9 +827,9 @@ def enemy_find_player(enemy, player, platforms, moving_platforms, lava_platforms
 
 def enemy_ambush_player(enemy, player, platforms, moving_platforms, lava_platforms, moving_lava_platforms, ambush_number):
     if ambush_number == 0:
-        attack = random.randint(1, 200)
+        attack = random.randint(1, 175)
         if attack == 1:
-            ambush_number = 5 * 60
+            ambush_number = 1.5 * 60
     elif ambush_number > 0:
         ambush_number -= 1
         if enemy.x < player.x:
@@ -981,7 +1066,7 @@ while running:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
                     if mouse_x in range(w_playagain_button[0], w_playagain_button[0] + w_playagain_button[2]) and mouse_y in range(w_playagain_button[1], w_playagain_button[1] + w_playagain_button[3]):
                         active_screen = change_screen("pause", "play", active_screen)
-                        blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
+                        blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
                         start_time = time.time()
                         elapsed_time = 0
                         active_speed_boost = 0
@@ -1023,8 +1108,7 @@ while running:
             screen.blit(d_playagain_text, (375 * scale, 670 * scale))
             pygame.draw.rect(screen, colours["red"], d_quit_button)
             screen.blit(d_quit_text, (950 * scale, 670 * scale))
-            screen.blit(w_lvl3_text1, (550 * scale, 435 * scale))
-            screen.blit(w_lvl3_text2, (535 * scale, 470 * scale))
+            screen.blit(w_lvl5_text, (620 * scale, 435 * scale))
 
         for event in pygame.event.get():
             if event.type == pygame.MOUSEBUTTONDOWN:
@@ -1032,7 +1116,7 @@ while running:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
                     if mouse_x in range(int(300 * scale), int(533 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[4] != "COMPLETE":
                         active_screen = change_screen("win", "play", active_screen)
-                        blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
+                        blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
                         start_time = time.time()
                         elapsed_time = 0
                         active_speed_boost = 0
@@ -1042,14 +1126,14 @@ while running:
                     if mouse_x in range(int(967 * scale), int(1200 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[4] != "COMPLETE":
                         active_level = change_level(active_level)
                         active_screen = change_screen("win", "play", active_screen)
-                        blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
+                        blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
                         start_time = time.time()
                         elapsed_time = 0
                         active_speed_boost = 0
                         active_jump_boost = 0
                     if mouse_x in range(int(300 * scale), int(700 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[4] == "COMPLETE":
                         active_screen = change_screen("win", "play", active_screen)
-                        blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
+                        blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
                         start_time = time.time()
                         elapsed_time = 0
                         active_speed_boost = 0
@@ -1081,7 +1165,7 @@ while running:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
                     if mouse_x in range(int(300 * scale), int(700 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)):
                         active_screen = change_screen("death", "play", active_screen)
-                        blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
+                        blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
                         start_time = time.time()
                         elapsed_time = 0
                     if mouse_x in range(int(800 * scale), int(1200 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)):
@@ -1112,6 +1196,7 @@ while running:
                 enemies = levels_dict[i]["enemies"]
                 og_enemies = levels_dict[i]["og_enemies"]
                 scroller_platforms = levels_dict[i]["scroller_platforms"]
+                lava_scroller_platforms = levels_dict[i]["lava_scroller_platforms"]
                 og_scroller_platforms = levels_dict[i]["og_scroller_platforms"]
 
         player.y -= velocities["player"]
@@ -1126,6 +1211,10 @@ while running:
             "enemy5": False,
             "enemy6": False,
             "enemy7": False,
+            "enemy8": False,
+            "enemy9": False,
+            "enemy10": False,
+            "enemy11": False,
         }
 
 
@@ -1166,7 +1255,8 @@ while running:
             for enemy in enemies:
                 enemies[enemy][0], velocities[enemy], landed = check_vertical_landing(enemies[enemy][0], scroller_platforms[platform][0], velocities[enemy])
                 if landed:
-                    grounded[enemy] = True    
+                    grounded[enemy] = True 
+
 
         for platform in bouncy_platforms:
             if player.colliderect(bouncy_platforms[platform]):
@@ -1191,6 +1281,10 @@ while running:
                 if landed:
                     grounded[enemy] = True
 
+        for lava in lava_scroller_platforms:
+            for enemy in enemies:
+                enemies[enemy][0], velocities[enemy], landed = check_vertical_landing(enemies[enemy][0], lava_scroller_platforms[lava][0], velocities[enemy])
+
 
         for powerup in powerups:
             if player.colliderect(powerups[powerup][0]):
@@ -1208,13 +1302,6 @@ while running:
                 elif enemies[enemy][3] == "bosst1":
                     enemies[enemy][0] = enemy_find_player(enemies[enemy][0], player, platforms, moving_platforms, lava_platforms, moving_lava_platforms, 5 * scale)
                 elif enemies[enemy][3] == "ambush":
-                    """ 
-                    PROPOSAL FOR HOW THE AMBUSH SHOULD WORK:
-                    - The enemy checks if the player is within a given range.
-                    - If the player is within the range, a value will constantly be rerolled by random. (attack = random.randint(1, 1000) or something
-                    - If it's the correct number (maybe like 983 idk) then the enemy will start moving in that direction REALLY fast and JUMPING.
-                    - Behaviour lasts for 5 seconds (the rerolling is disabled during this) before it's off.
-                    """
                     enemies[enemy][0], enemies[enemy][4] = enemy_ambush_player(enemies[enemy][0], player, platforms, moving_platforms, lava_platforms, moving_lava_platforms, enemies[enemy][4])
                     if enemies[enemy][4] == 0:
                         if enemies[enemy][2] == "left":
@@ -1230,7 +1317,12 @@ while running:
                     elif enemies[enemy][4] > 0:
                         if grounded[enemy]:
                             velocities[enemy] += bot_jump_strength
-                            grounded[enemy]
+                            grounded[enemy] = False
+                elif enemies[enemy][3] == "bosst2":
+                    enemies[enemy][0] = enemy_find_player(enemies[enemy][0], player, platforms, moving_platforms, lava_platforms, moving_lava_platforms, 12 * scale)
+                    if grounded[enemy]:
+                        velocities[enemy] += bot_jump_strength
+                        grounded[enemy] = False
             else:
                 if enemies[enemy][2] == "left":
                     if enemies[enemy][0].left <= enemies[enemy][1][0]:
@@ -1279,7 +1371,7 @@ while running:
                         velocities["player"] += jump_strength
                         grounded["player"] = False
                 if event.key == pygame.K_r:
-                    blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms)
+                    blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
                     start_time = time.time()
                     elapsed_time = 0
                     active_speed_boost = 0
@@ -1355,6 +1447,14 @@ while running:
                 scroller_platforms[platform][0], scroller_platforms[platform][1][3]= vt_scrolling_platforms(scroller_platforms[platform][0], scroller_platforms[platform][1][0], scroller_platforms[platform][1][1], scroller_platforms[platform][1][2], scroller_platforms[platform][1][3], scroller_platforms[platform][1][4], scroller_platforms[platform][1][5], og_scroller_platforms[platform][0])
             elif scroller_platforms[platform][2] == "horizontal":
                 scroller_platforms[platform][0], scroller_platforms[platform][1][3]= hz_scrolling_platforms(scroller_platforms[platform][0], scroller_platforms[platform][1][0], scroller_platforms[platform][1][1], scroller_platforms[platform][1][2], scroller_platforms[platform][1][3], scroller_platforms[platform][1][4], scroller_platforms[platform][1][5], og_scroller_platforms[platform][0])
+            
+        for platform in lava_scroller_platforms:
+            pygame.draw.rect(screen, colours["lava_colour"], lava_scroller_platforms[platform][0])
+
+            if lava_scroller_platforms[platform][2] == "vertical":
+                lava_scroller_platforms[platform][0], lava_scroller_platforms[platform][1][3]= vt_scrolling_platforms(lava_scroller_platforms[platform][0], lava_scroller_platforms[platform][1][0], lava_scroller_platforms[platform][1][1], lava_scroller_platforms[platform][1][2], lava_scroller_platforms[platform][1][3], lava_scroller_platforms[platform][1][4], lava_scroller_platforms[platform][1][5], og_scroller_platforms[platform][0])
+            elif lava_scroller_platforms[platform][2] == "horizontal":
+                lava_scroller_platforms[platform][0], lava_scroller_platforms[platform][1][3]= hz_scrolling_platforms(lava_scroller_platforms[platform][0], lava_scroller_platforms[platform][1][0], lava_scroller_platforms[platform][1][1], lava_scroller_platforms[platform][1][2], lava_scroller_platforms[platform][1][3], lava_scroller_platforms[platform][1][4], lava_scroller_platforms[platform][1][5], og_scroller_platforms[platform][0])
             
         pygame.draw.rect(screen, colours["player_colour"], player)
         pygame.draw.circle(screen, colours["gold_yellow"], coin_graphic, 10 * scale)
