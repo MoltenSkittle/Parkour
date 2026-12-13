@@ -4,6 +4,25 @@ import random
 import sys
 import time
 
+""" 
+Current goals:
+- Find a way to implement coin system n allat
+
+Changes to make
+
+General:
+- Checkpoints (especially in level 2, 3, 4)
+- Possibly redo level 1
+- Settings (maybe if I can figure something out), like customizing user avatar
+- Money system to buy stuff in shops (idk, new skins?)
+    - Requires economy (coins, which will need to be considered carefully) (needs settings button to apply new skins n allat)
+
+- Add art
+    - Maybe make it go daytime to nighttime (and travel to different biomes) 
+
+- Maybe I can create my own game-building engine somehow? I genuinely feel like I can do it.
+"""
+
 
 game_width = 1080
 game_height = 720
@@ -284,18 +303,25 @@ levels_dict = {
             "ceiling": pygame.Rect(0 * scale, 0 * scale, 1500 * scale, 100 * scale),
             "platform1": pygame.Rect(0 * scale, 850 * scale, 135 * scale, 150 * scale),
             "platform2": pygame.Rect(200 * scale, 820 * scale, 50 * scale, 10 * scale),
-            "platform3": pygame.Rect(315 * scale, 790 * scale, 50 * scale, 10 * scale),
-            "platform4": pygame.Rect(430 * scale, 760 * scale, 50 * scale, 10 * scale),
-            "platform5": pygame.Rect(560 * scale, 730 * scale, 50 * scale, 10 * scale),
-            "platform6": pygame.Rect(590 * scale, 670 * scale, 50 * scale, 10 * scale),
-            "platform7": pygame.Rect(620 * scale, 610 * scale, 50 * scale, 10 * scale),
-            "platform8": pygame.Rect(720 * scale, 580 * scale, 50 * scale, 10 * scale),
-            "platform9": pygame.Rect(820 * scale, 550 * scale, 50 * scale, 10 * scale),
-            "platform10": pygame.Rect(940 * scale, 520 * scale, 50 * scale, 10 * scale),
-            "platform11": pygame.Rect(1040 * scale, 480 * scale, 50 * scale, 10 * scale),
-            "platform12": pygame.Rect(1180 * scale, 440 * scale, 50 * scale, 10 * scale),
-            "platform13": pygame.Rect(1300 * scale, 380 * scale, 50 * scale, 10 * scale),
-            "platform14": pygame.Rect(1400 * scale, 310 * scale, 50 * scale, 10 * scale),
+            "platform3": pygame.Rect(340 * scale, 800 * scale, 50 * scale, 10 * scale),
+            "platform4": pygame.Rect(480 * scale, 780 * scale, 50 * scale, 10 * scale),
+            "platform5": pygame.Rect(620 * scale, 760 * scale, 50 * scale, 10 * scale),
+            "platform6": pygame.Rect(760 * scale, 740 * scale, 50 * scale, 10 * scale),
+            "platform7": pygame.Rect(900 * scale, 720 * scale, 50 * scale, 10 * scale),
+            "platform8": pygame.Rect(1040 * scale, 700 * scale, 50 * scale, 10 * scale),
+            "platform9": pygame.Rect(1180 * scale, 680 * scale, 50 * scale, 10 * scale),
+            "platform10": pygame.Rect(1320 * scale, 660 * scale, 50 * scale, 10 * scale),
+            "platform11": pygame.Rect(1400 * scale, 620 * scale, 50 * scale, 10 * scale),
+            "platform12": pygame.Rect(1320 * scale, 550 * scale, 50 * scale, 10 * scale),
+            "platform13": pygame.Rect(1140 * scale, 530 * scale, 50 * scale, 10 * scale),
+            "platform14": pygame.Rect(960 * scale, 510 * scale, 50 * scale, 10 * scale),
+            "platform15": pygame.Rect(780 * scale, 490 * scale, 50 * scale, 10 * scale),
+            "platform16": pygame.Rect(630 * scale, 440 * scale, 50 * scale, 10 * scale),
+            "platform17": pygame.Rect(750 * scale, 380 * scale, 50 * scale, 10 * scale),
+            "platform18": pygame.Rect(930 * scale, 360 * scale, 50 * scale, 10 * scale),
+            "platform19": pygame.Rect(1110 * scale, 340 * scale, 50 * scale, 10 * scale),
+            "platform20": pygame.Rect(1290 * scale, 320 * scale, 50 * scale, 10 * scale),
+            "platformx": pygame.Rect(1400 * scale, 320 * scale, 50 * scale, 10 * scale),
         },
         "bouncy": {},
         "moving": {},
@@ -618,9 +644,8 @@ levels_dict = {
             "platform18": pygame.Rect(420 * scale, 170 * scale, 20 * scale, 5 * scale),
             "platform19": pygame.Rect(480 * scale, 160 * scale, 20 * scale, 5 * scale),
             "platform20": pygame.Rect(550 * scale, 100 * scale, 50 * scale, 150 * scale),
-            "platform21": pygame.Rect(750 * scale, 100 * scale, 40 * scale, 10 * scale),
-            "platform22": pygame.Rect(940 * scale, 100 * scale, 40 * scale, 10 * scale),
-            "platform23": pygame.Rect(1130 * scale, 100 * scale, 40 * scale, 10 * scale),
+            "platform21": pygame.Rect(845 * scale, 100 * scale, 40 * scale, 10 * scale),
+            "platform22": pygame.Rect(1135 * scale, 100 * scale, 40 * scale, 10 * scale),
 
         },
         "bouncy": {
@@ -646,15 +671,14 @@ levels_dict = {
             "platform2": [pygame.Rect(1400 * scale, 660 * scale, 50 * scale, 10 * scale), [2 * scale, 440 * scale, 660 * scale, "up", "vertical"]],
             "platform3": [pygame.Rect(50 * scale, 250 * scale, 50 * scale, 10 * scale), [2 * scale, 240 * scale, 450 * scale, "up", "vertical"]],
         },
-        "player": pygame.Rect(120 * scale, 125 * scale, 25 * scale, 25 * scale),
-        "og_player": pygame.Rect(120 * scale, 125 * scale, 25 * scale, 25 * scale),
+        "player": pygame.Rect(1325 * scale, 875 * scale, 25 * scale, 25 * scale),
+        "og_player": pygame.Rect(1325 * scale, 875 * scale, 25 * scale, 25 * scale),
         "coin_hitbox": pygame.Rect(1415 * scale, 100 * scale, 20 * scale, 20 * scale),
         "coin_graphic": (1425 * scale, 110 * scale),
         "powerups": {
             "powerup1": [pygame.Rect(565 * scale, 70 * scale, 20 * scale, 20 * scale), "jumpboost"],
-            "powerup2": [pygame.Rect(760 * scale, 70 * scale, 20 * scale, 20 * scale), "jumpboost"],
-            "powerup3": [pygame.Rect(950 * scale, 70 * scale, 20 * scale, 20 * scale), "jumpboost"],
-            "powerup4": [pygame.Rect(1140 * scale, 70 * scale, 20 * scale, 20 * scale), "jumpboost"],
+            "powerup2": [pygame.Rect(855 * scale, 70 * scale, 20 * scale, 20 * scale), "jumpboost"],
+            "powerup3": [pygame.Rect(1145 * scale, 70 * scale, 20 * scale, 20 * scale), "jumpboost"],
         },
         "enemies": {
             "enemy7": [pygame.Rect(640 * scale, 625 * scale, 25 * scale, 25 * scale), (640 * scale, 1400 * scale, 460 * scale, 650 * scale), "right", "ambush", 0],
