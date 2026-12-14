@@ -4,25 +4,6 @@ import random
 import sys
 import time
 
-""" 
-Current goals:
-- Find a way to implement coin system n allat
-
-Changes to make
-
-General:
-- Checkpoints (especially in level 2, 3, 4)
-- Possibly redo level 1
-- Settings (maybe if I can figure something out), like customizing user avatar
-- Money system to buy stuff in shops (idk, new skins?)
-    - Requires economy (coins, which will need to be considered carefully) (needs settings button to apply new skins n allat)
-
-- Add art
-    - Maybe make it go daytime to nighttime (and travel to different biomes) 
-
-- Maybe I can create my own game-building engine somehow? I genuinely feel like I can do it.
-"""
-
 
 game_width = 1080
 game_height = 720
@@ -170,6 +151,10 @@ colours = {
     "white": (255, 255, 255),
     "orange": (255, 130, 18),
     "lime_green": (95, 255, 0),
+    "magenta": (240, 0, 255),
+    "purple": (118, 0, 255),
+    "cyan": (0, 255, 242),
+    "maroon": (171, 0, 0),
 }
 p_main_font = pygame.font.SysFont('calibri', int(70 * scale)) # FOR GENERAL USE
 
@@ -232,11 +217,9 @@ title_text = title_font.render("ParkourPro", True, colours["black"])
 play_button = pygame.Rect(400 * scale, 350 * scale, 700 * scale, 100 * scale)
 main_bt_font = pygame.font.SysFont('calibri', int(55 * scale))
 play_bt_text = main_bt_font.render("Play", True, colours["black"])
-shop_button = pygame.Rect(400 * scale, 500 * scale, 700 * scale, 100 * scale)
-shop_bt_text = main_bt_font.render("Shop", True, colours["black"])
-settings_button = pygame.Rect(400 * scale, 650 * scale, 700 * scale, 100 * scale)
-settings_bt_text = main_bt_font.render("Settings", True, colours["black"])
-cheat_button = pygame.Rect(400 * scale, 800 * scale, 700 * scale, 100 * scale)
+skins_button = pygame.Rect(400 * scale, 500 * scale, 700 * scale, 100 * scale)
+skins_bt_text = main_bt_font.render("Skins", True, colours["black"])
+cheat_button = pygame.Rect(400 * scale, 650 * scale, 700 * scale, 100 * scale)
 cheat_bt_text = main_bt_font.render("Cheat", True, colours["black"])
 
 # Levels Screen
@@ -254,11 +237,33 @@ levels_box = {
     5: pygame.Rect(1000 * scale, 350 * scale, 175 * scale, 175 * scale),
 }
 
-# Shop Screen
-shop_title_text = title_font.render("ParkourPro Shop", True, colours["black"])
+# Skins Screen
+skins_title_text = title_font.render("Skins", True, colours["black"])
+skins_selector = {
+    "skin1_button": [pygame.Rect(150 * scale, 300 * scale, 200 * scale, 400 * scale), "blue"],
+    "skin2_button": [pygame.Rect(400 * scale, 300 * scale, 200 * scale, 400 * scale), "screen_colour"],
+    "skin3_button": [pygame.Rect(650 * scale, 300 * scale, 200 * scale, 400 * scale), "screen_colour"],
+    "skin4_button": [pygame.Rect(900 * scale, 300 * scale, 200 * scale, 400 * scale), "screen_colour"],
+    "skin5_button": [pygame.Rect(1150 * scale, 300 * scale, 200 * scale, 400 * scale), "screen_colour"],
+    "skin1_sprite": [pygame.Rect(200 * scale, 450 * scale, 100 * scale, 100 * scale), "player_colour"],
+    "skin2_sprite": [pygame.Rect(450 * scale, 450 * scale, 100 * scale, 100 * scale), "cyan"],
+    "skin3_sprite": [pygame.Rect(700 * scale, 450 * scale, 100 * scale, 100 * scale), "purple"],
+    "skin4_sprite": [pygame.Rect(950 * scale, 450 * scale, 100 * scale, 100 * scale), "magenta"],
+    "skin5_sprite": [pygame.Rect(1200 * scale, 450 * scale, 100 * scale, 100 * scale), "maroon"],
+    "skin1_floor": [pygame.Rect(150 * scale, 550 * scale, 200 * scale, 150 * scale), "wall_colour"],
+    "skin2_floor": [pygame.Rect(400 * scale, 550 * scale, 200 * scale, 150 * scale), "wall_colour"],
+    "skin3_floor": [pygame.Rect(650 * scale, 550 * scale, 200 * scale, 150 * scale), "wall_colour"],
+    "skin4_floor": [pygame.Rect(900 * scale, 550 * scale, 200 * scale, 150 * scale), "wall_colour"],
+    "skin5_floor": [pygame.Rect(1150 * scale, 550 * scale, 200 * scale, 150 * scale), "wall_colour"],
+}
 
-# Settings Screen
-settings_title_text = title_font.render("Settings", True, colours["black"])
+active_skin = {
+    "player_colour": True,
+    "cyan": False,
+    "purple": False,
+    "magenta": False,
+    "maroon": False,
+}
 
 # Cheat Screen
 cheat_title_text = title_font.render("Cheating Menu", True, colours["black"])
@@ -313,15 +318,15 @@ levels_dict = {
             "platform10": pygame.Rect(1320 * scale, 660 * scale, 50 * scale, 10 * scale),
             "platform11": pygame.Rect(1400 * scale, 620 * scale, 50 * scale, 10 * scale),
             "platform12": pygame.Rect(1320 * scale, 550 * scale, 50 * scale, 10 * scale),
-            "platform13": pygame.Rect(1140 * scale, 530 * scale, 50 * scale, 10 * scale),
-            "platform14": pygame.Rect(960 * scale, 510 * scale, 50 * scale, 10 * scale),
-            "platform15": pygame.Rect(780 * scale, 490 * scale, 50 * scale, 10 * scale),
-            "platform16": pygame.Rect(630 * scale, 440 * scale, 50 * scale, 10 * scale),
-            "platform17": pygame.Rect(750 * scale, 380 * scale, 50 * scale, 10 * scale),
-            "platform18": pygame.Rect(930 * scale, 360 * scale, 50 * scale, 10 * scale),
-            "platform19": pygame.Rect(1110 * scale, 340 * scale, 50 * scale, 10 * scale),
-            "platform20": pygame.Rect(1290 * scale, 320 * scale, 50 * scale, 10 * scale),
-            "platformx": pygame.Rect(1400 * scale, 320 * scale, 50 * scale, 10 * scale),
+            "platform13": pygame.Rect(1160 * scale, 530 * scale, 50 * scale, 10 * scale),
+            "platform14": pygame.Rect(1000 * scale, 510 * scale, 50 * scale, 10 * scale),
+            "platform15": pygame.Rect(840 * scale, 490 * scale, 50 * scale, 10 * scale),
+            "platform16": pygame.Rect(730 * scale, 440 * scale, 50 * scale, 10 * scale),
+            "platform17": pygame.Rect(830 * scale, 380 * scale, 50 * scale, 10 * scale),
+            "platform18": pygame.Rect(990 * scale, 360 * scale, 50 * scale, 10 * scale),
+            "platform19": pygame.Rect(1130 * scale, 340 * scale, 50 * scale, 10 * scale),
+            "platform20": pygame.Rect(1270 * scale, 320 * scale, 50 * scale, 10 * scale),
+            "platform21": pygame.Rect(1400 * scale, 320 * scale, 50 * scale, 10 * scale),
         },
         "bouncy": {},
         "moving": {},
@@ -605,7 +610,7 @@ levels_dict = {
             "enemy3": [pygame.Rect(600 * scale, 495 * scale, 25 * scale, 25 * scale), (100 * scale, 1350 * scale, 400 * scale, 520 * scale), "left", "jumping"],
             "enemy4": [pygame.Rect(750 * scale, 365 * scale, 25 * scale, 25 * scale), (710 * scale, 1350 * scale, 270 * scale, 390 * scale), "left", "jumping"],
             "enemy5": [pygame.Rect(1050 * scale, 365 * scale, 25 * scale, 25 * scale), (710 * scale, 1350 * scale, 270 * scale, 390 * scale), "right", "jumping"],
-            "enemy6": [pygame.Rect(1084 * scale, 230 * scale, 30 * scale, 30 * scale), (775 * scale, 1400 * scale, 50 * scale, 260 * scale), "right", "bosst1"], # BOSS
+            "enemy6": [pygame.Rect(1084 * scale, 230 * scale, 30 * scale, 30 * scale), (775 * scale, 1400 * scale, 50 * scale, 260 * scale), "right", "bosst1"],
         },
         "og_enemies": {
             "enemy1": [pygame.Rect(500 * scale, 625 * scale, 25 * scale, 25 * scale), (100 * scale, 650 * scale, 530 * scale, 650 * scale), "left", "normal"],
@@ -696,7 +701,7 @@ levels_dict = {
         },
 
         # start, end, velocity, expressed cooldown, constant cooldown in ms, direction (for middle tuple)
-        "scroller_platforms": { # BUG not moving. Could be many things.
+        "scroller_platforms": { 
             "scroller1": [pygame.Rect(1210 * scale, 880 * scale, 50 * scale, 10 * scale), [990 * scale, 1320 * scale, 1 * scale, 0, 0, "LEFT"], "horizontal"],
             "scroller2": [pygame.Rect(1270 * scale, 830 * scale, 50 * scale, 10 * scale), [950 * scale, 1280 * scale, 1 * scale, 0, 0, "LEFT"], "horizontal"],
             "scroller3": [pygame.Rect(790 * scale, 720 * scale, 50 * scale, 10 * scale), [720 * scale, 950 * scale, 1 * scale, 0, 0, "UP"], "vertical"],
@@ -713,7 +718,6 @@ levels_dict = {
             "scroller14": [pygame.Rect(1240 * scale, 375 * scale, 50 * scale, 10 * scale), [700 * scale, 1325 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
             "scroller15": [pygame.Rect(1010 * scale, 350 * scale, 50 * scale, 10 * scale), [700 * scale, 1325 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"], 
             "scroller16": [pygame.Rect(925 * scale, 400 * scale, 50 * scale, 10 * scale), [700 * scale, 1325 * scale, 1 * scale, 0, 0, "RIGHT"], "horizontal"],  
-            # continue making this section.
         },
         "lava_scroller_platforms": {
             "scroller17": [pygame.Rect(580 * scale, 260 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 30, "DOWN"], "vertical"],
@@ -754,7 +758,6 @@ levels_dict = {
             "scroller22": [pygame.Rect(280 * scale, 300 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 60, "DOWN"], "vertical"],
             "scroller23": [pygame.Rect(220 * scale, 450 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 60, "DOWN"], "vertical"],
             "scroller24": [pygame.Rect(160 * scale, 260 * scale, 50 * scale, 10 * scale), [260 * scale, 450 * scale, 1 * scale, 0, 60, "DOWN"], "vertical"],
-            # continue making this section.
         },
     },
 }
@@ -774,8 +777,7 @@ active_screen = {
     "pause": False,
     "pause": False,
     "play": False,
-    "settings": False,
-    "shop": False,
+    "skins": False,
     "win": False,
 }
 
@@ -858,9 +860,8 @@ def enemy_ambush_player(enemy, player, platforms, moving_platforms, lava_platfor
         ambush_number -= 1
         if enemy.x < player.x:
             enemy.x += 7 * scale
-            # add jumping too
             for platform in platforms:
-                enemy = check_horizontal_landing(enemy, platforms[platform], "right") # NOTE i lowk need to add this to their default state.
+                enemy = check_horizontal_landing(enemy, platforms[platform], "right") # NOTE Adding the horizontal landing to the enemy's default monitoring behaviour will be essential later on
             for platform in moving_platforms:
                 enemy = check_horizontal_landing(enemy, moving_platforms[platform][0], "right")
             for lava in lava_platforms:
@@ -892,19 +893,80 @@ def change_cheat_completion(button_clicked, completion_dict):
 running = True
 while running:
 
-# Shop Screen
-    if active_screen["shop"]:
+# Skins Screen
+    if active_screen["skins"]:
         pygame.draw.rect(screen, colours["skyblue"], starting_screen_bg)
-        screen.blit(shop_title_text, (400 * scale, 100 * scale))
-        pygame.draw.rect(screen, colours["blue"], m_back_button)
-        screen.blit(back_text, (92 * scale, 67 * scale))
+        screen.blit(skins_title_text, (625 * scale, 100 * scale))
+
+        pygame.draw.rect(screen, colours["green"], c_save_button)
+        screen.blit(c_save_text, (700 * scale, 800 * scale))
+
+        for objects in skins_selector:
+            pygame.draw.rect(screen, colours[skins_selector[objects][1]], skins_selector[objects][0])
 
         for event in pygame.event.get():
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
-                    if mouse_x in range(m_back_button[0], m_back_button[0] + m_back_button[2]) and mouse_y in range(m_back_button[1], m_back_button[1] + m_back_button[3]):
-                        active_screen = change_screen("shop", "main", active_screen)
+                    if mouse_x in range(c_save_button[0], c_save_button[0] + c_save_button[2]) and mouse_y in range(c_save_button[1], c_save_button[1] + c_save_button[3]):
+                        active_screen = change_screen("skins", "main", active_screen)
+                    if mouse_x in range(skins_selector["skin1_button"][0][0], skins_selector["skin1_button"][0][0] + skins_selector["skin1_button"][0][2]) and mouse_y in range(skins_selector["skin1_button"][0][1], skins_selector["skin1_button"][0][1] + skins_selector["skin1_button"][0][3]):
+                        for skin in active_skin:
+                            active_skin[skin] = False
+                            active_skin["player_colour"] = True
+                            skins_selector["skin1_button"][1] = "blue"
+                            skins_selector["skin2_button"][1] = "screen_colour"
+                            skins_selector["skin3_button"][1] = "screen_colour"
+                            skins_selector["skin4_button"][1] = "screen_colour"
+                            skins_selector["skin5_button"][1] = "screen_colour"
+                            for objects in skins_selector:
+                                pygame.draw.rect(screen, colours[skins_selector[objects][1]], skins_selector[objects][0])
+                    if mouse_x in range(skins_selector["skin2_button"][0][0], skins_selector["skin2_button"][0][0] + skins_selector["skin2_button"][0][2]) and mouse_y in range(skins_selector["skin2_button"][0][1], skins_selector["skin2_button"][0][1] + skins_selector["skin2_button"][0][3]):
+                        for skin in active_skin:
+                            active_skin[skin] = False
+                            active_skin["cyan"] = True
+                            skins_selector["skin1_button"][1] = "screen_colour"
+                            skins_selector["skin2_button"][1] = "blue"
+                            skins_selector["skin3_button"][1] = "screen_colour"
+                            skins_selector["skin4_button"][1] = "screen_colour"
+                            skins_selector["skin5_button"][1] = "screen_colour"
+                            for objects in skins_selector:
+                                pygame.draw.rect(screen, colours[skins_selector[objects][1]], skins_selector[objects][0])
+                    if mouse_x in range(skins_selector["skin3_button"][0][0], skins_selector["skin3_button"][0][0] + skins_selector["skin3_button"][0][2]) and mouse_y in range(skins_selector["skin3_button"][0][1], skins_selector["skin3_button"][0][1] + skins_selector["skin3_button"][0][3]):
+                        for skin in active_skin:
+                            active_skin[skin] = False
+                            active_skin["purple"] = True
+                            skins_selector["skin1_button"][1] = "screen_colour"
+                            skins_selector["skin2_button"][1] = "screen_colour"
+                            skins_selector["skin3_button"][1] = "blue"
+                            skins_selector["skin4_button"][1] = "screen_colour"
+                            skins_selector["skin5_button"][1] = "screen_colour"
+                            for objects in skins_selector:
+                                pygame.draw.rect(screen, colours[skins_selector[objects][1]], skins_selector[objects][0])
+                    if mouse_x in range(skins_selector["skin4_button"][0][0], skins_selector["skin4_button"][0][0] + skins_selector["skin4_button"][0][2]) and mouse_y in range(skins_selector["skin4_button"][0][1], skins_selector["skin4_button"][0][1] + skins_selector["skin4_button"][0][3]):
+                        for skin in active_skin:
+                            active_skin[skin] = False
+                            active_skin["magenta"] = True
+                            skins_selector["skin1_button"][1] = "screen_colour"
+                            skins_selector["skin2_button"][1] = "screen_colour"
+                            skins_selector["skin3_button"][1] = "screen_colour"
+                            skins_selector["skin4_button"][1] = "blue"
+                            skins_selector["skin5_button"][1] = "screen_colour"
+                            for objects in skins_selector:
+                                pygame.draw.rect(screen, colours[skins_selector[objects][1]], skins_selector[objects][0])
+                    if mouse_x in range(skins_selector["skin5_button"][0][0], skins_selector["skin5_button"][0][0] + skins_selector["skin5_button"][0][2]) and mouse_y in range(skins_selector["skin5_button"][0][1], skins_selector["skin5_button"][0][1] + skins_selector["skin5_button"][0][3]):
+                        for skin in active_skin:
+                            active_skin[skin] = False
+                            active_skin["maroon"] = True
+                            skins_selector["skin1_button"][1] = "screen_colour"
+                            skins_selector["skin2_button"][1] = "screen_colour"
+                            skins_selector["skin3_button"][1] = "screen_colour"
+                            skins_selector["skin4_button"][1] = "screen_colour"
+                            skins_selector["skin5_button"][1] = "blue"
+                            for objects in skins_selector:
+                                pygame.draw.rect(screen, colours[skins_selector[objects][1]], skins_selector[objects][0])
+
+
             # Handling exiting the game
             if event.type == pygame.QUIT:
                 running = False
@@ -912,27 +974,6 @@ while running:
                 if event.key == pygame.K_ESCAPE:
                     pygame.quit()
                     sys.exit()
-
-    if active_screen["settings"]:
-        pygame.draw.rect(screen, colours["skyblue"], starting_screen_bg)
-        screen.blit(settings_title_text, (400 * scale, 100 * scale))
-        pygame.draw.rect(screen, colours["blue"], m_back_button)
-        screen.blit(back_text, (92 * scale, 67 * scale))
-
-        for event in pygame.event.get():
-            if event.type == pygame.MOUSEBUTTONDOWN:
-                if event.button == 1:
-                    mouse_x, mouse_y = pygame.mouse.get_pos()
-                    if mouse_x in range(m_back_button[0], m_back_button[0] + m_back_button[2]) and mouse_y in range(m_back_button[1], m_back_button[1] + m_back_button[3]):
-                        active_screen = change_screen("settings", "main", active_screen)
-            # Handling exiting the game
-            if event.type == pygame.QUIT:
-                running = False
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_ESCAPE:
-                    pygame.quit()
-                    sys.exit()
-
 
 # Cheat Screen 
     if active_screen["cheat"]:
@@ -991,12 +1032,10 @@ while running:
         screen.blit(title_text, (500 * scale, 100 * scale))
         pygame.draw.rect(screen, colours["green"], play_button)
         screen.blit(play_bt_text, (650 * scale, 375 * scale))
-        pygame.draw.rect(screen, colours["gold_yellow"], shop_button)
-        screen.blit(shop_bt_text, (650 * scale, 525 * scale))
-        pygame.draw.rect(screen, colours["green"], settings_button)
-        screen.blit(settings_bt_text, (650 * scale, 675 * scale))
+        pygame.draw.rect(screen, colours["green"], skins_button)
+        screen.blit(skins_bt_text, (650 * scale, 525 * scale))
         pygame.draw.rect(screen, colours["green"], cheat_button)
-        screen.blit(cheat_bt_text, (650 * scale, 825 * scale))
+        screen.blit(cheat_bt_text, (650 * scale, 675 * scale))
 
         for event in pygame.event.get():
             if event.type == pygame.MOUSEBUTTONDOWN:
@@ -1004,10 +1043,8 @@ while running:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
                     if mouse_x in range(play_button[0], play_button[0] + play_button[2]) and mouse_y in range(play_button[1], play_button[1] + play_button[3]):
                         active_screen = change_screen("main", "levels", active_screen)
-                    if mouse_x in range(shop_button[0], shop_button[0] + shop_button[2]) and mouse_y in range(shop_button[1], shop_button[1] + shop_button[3]):
-                        active_screen = change_screen("main", "shop", active_screen)
-                    if mouse_x in range(settings_button[0], settings_button[0] + settings_button[2]) and mouse_y in range(settings_button[1], settings_button[1] + settings_button[3]):
-                        active_screen = change_screen("main", "settings", active_screen)
+                    if mouse_x in range(skins_button[0], skins_button[0] + skins_button[2]) and mouse_y in range(skins_button[1], skins_button[1] + skins_button[3]):
+                        active_screen = change_screen("main", "skins", active_screen)
                     if mouse_x in range(cheat_button[0], cheat_button[0] + cheat_button[2]) and mouse_y in range(cheat_button[1], cheat_button[1] + cheat_button[3]):
                         active_screen = change_screen("main", "cheat", active_screen)
 
@@ -1113,9 +1150,12 @@ while running:
         for i in range(1, 6):
             if active_level[i]:
                 game_completion[i] = "COMPLETE"
-                game_completion[i + 1] = "INCOMPLETE"
+                if game_completion[i + 1] == "LOCKED":
+                    game_completion[i + 1] = "INCOMPLETE"
                 pygame.draw.circle(screen, colours["screen_colour"], levels_dict[i]["coin_graphic"], 10 * scale)
-        pygame.draw.rect(screen, colours["player_colour"], player)
+        for colour in active_skin:
+            if active_skin[colour]:
+                pygame.draw.rect(screen, colours[colour], player)
         # Using death screen features just for convenience. May change later.
         pygame.draw.rect(screen, colours["death_screen_colour"], death_screen)
         screen.blit(w_main_text, (600 * scale, 275 * scale))
@@ -1138,16 +1178,16 @@ while running:
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1: # Left click
                     mouse_x, mouse_y = pygame.mouse.get_pos()
-                    if mouse_x in range(int(300 * scale), int(533 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[4] != "COMPLETE":
+                    if mouse_x in range(int(300 * scale), int(533 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and active_level[5] == False:
                         active_screen = change_screen("win", "play", active_screen)
                         blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
                         start_time = time.time()
                         elapsed_time = 0
                         active_speed_boost = 0
                         active_jump_boost = 0
-                    if mouse_x in range(int(633 * scale), int(867 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[4] != "COMPLETE":
+                    if mouse_x in range(int(633 * scale), int(867 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and active_level[5] == False:
                         active_screen = change_screen("win", "main", active_screen)
-                    if mouse_x in range(int(967 * scale), int(1200 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[4] != "COMPLETE":
+                    if mouse_x in range(int(967 * scale), int(1200 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and active_level[5] == False:
                         active_level = change_level(active_level)
                         active_screen = change_screen("win", "play", active_screen)
                         blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
@@ -1155,14 +1195,14 @@ while running:
                         elapsed_time = 0
                         active_speed_boost = 0
                         active_jump_boost = 0
-                    if mouse_x in range(int(300 * scale), int(700 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[4] == "COMPLETE":
+                    if mouse_x in range(int(300 * scale), int(700 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and active_level[5]:
                         active_screen = change_screen("win", "play", active_screen)
                         blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
                         start_time = time.time()
                         elapsed_time = 0
                         active_speed_boost = 0
                         active_jump_boost = 0
-                    if mouse_x in range(int(800 * scale), int(1200 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and game_completion[4] == "COMPLETE":
+                    if mouse_x in range(int(800 * scale), int(1200 * scale)) and mouse_y in range(int(650 * scale), int(750 * scale)) and active_level[5]:
                         active_screen = change_screen("win", "main", active_screen)
                     
             if event.type == pygame.QUIT:
@@ -1479,8 +1519,10 @@ while running:
                 lava_scroller_platforms[platform][0], lava_scroller_platforms[platform][1][3]= vt_scrolling_platforms(lava_scroller_platforms[platform][0], lava_scroller_platforms[platform][1][0], lava_scroller_platforms[platform][1][1], lava_scroller_platforms[platform][1][2], lava_scroller_platforms[platform][1][3], lava_scroller_platforms[platform][1][4], lava_scroller_platforms[platform][1][5], og_scroller_platforms[platform][0])
             elif lava_scroller_platforms[platform][2] == "horizontal":
                 lava_scroller_platforms[platform][0], lava_scroller_platforms[platform][1][3]= hz_scrolling_platforms(lava_scroller_platforms[platform][0], lava_scroller_platforms[platform][1][0], lava_scroller_platforms[platform][1][1], lava_scroller_platforms[platform][1][2], lava_scroller_platforms[platform][1][3], lava_scroller_platforms[platform][1][4], lava_scroller_platforms[platform][1][5], og_scroller_platforms[platform][0])
-            
-        pygame.draw.rect(screen, colours["player_colour"], player)
+
+        for colour in active_skin:
+            if active_skin[colour]:
+                pygame.draw.rect(screen, colours[colour], player)
         pygame.draw.circle(screen, colours["gold_yellow"], coin_graphic, 10 * scale)
 
         for powerup in powerups:
